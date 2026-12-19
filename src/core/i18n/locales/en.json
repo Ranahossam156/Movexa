@@ -1,0 +1,21 @@
+{
+  "auth": {
+    "title": "Login to Your Account",
+    "emailPlaceholder": "Email",
+    "passwordPlaceholder": "Password",
+    "rememberMe": "Remember me",
+    "signIn": "Sign in",
+    "forgotPassword": "Forgot the password?",
+    "orContinueWith": "or continue with",
+    "noAccount": "Don't have an account?",
+    "signUp": "Sign up",
+    "errors": {
+      "emailRequired": "Email is required",
+      "emailInvalid": "Enter a valid email address",
+      "passwordMin": "Password must be at least 6 characters"
+    }
+  },
+  "common": {
+    "switchLang": "العربية"
+  }
+}

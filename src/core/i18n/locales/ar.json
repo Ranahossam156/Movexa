@@ -1,0 +1,21 @@
+{
+  "auth": {
+    "title": "تسجيل الدخول إلى حسابك",
+    "emailPlaceholder": "البريد الإلكتروني",
+    "passwordPlaceholder": "كلمة المرور",
+    "rememberMe": "تذكرني",
+    "signIn": "تسجيل الدخول",
+    "forgotPassword": "هل نسيت كلمة المرور؟",
+    "orContinueWith": "أو المتابعة عبر",
+    "noAccount": "ليس لديك حساب؟",
+    "signUp": "إنشاء حساب",
+    "errors": {
+      "emailRequired": "البريد الإلكتروني مطلوب",
+      "emailInvalid": "أدخل بريدًا إلكترونيًا صحيحًا",
+      "passwordMin": "كلمة المرور يجب أن تكون 6 أحرف على الأقل"
+    }
+  },
+  "common": {
+    "switchLang": "English"
+  }
+}

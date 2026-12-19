@@ -1,0 +1,8 @@
+export type AuthStackParamList = {
+  Login: undefined;
+};
+
+export type MainStackParamList = {
+  MoviesList: undefined;
+  MovieDetails: { movieId: number };
+};
