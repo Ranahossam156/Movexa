@@ -8,6 +8,7 @@ import { initI18n } from '../../core/i18n';
 import { colors } from '../../core/theme';
 import { AuthStackParamList, MainStackParamList } from './types';
 import { HomeScreen } from '../../features/movies/screens/HomeScreen';
+import { MovieDetailsScreen } from '../../features/movies/screens/MovieDetailsScreen';
 
 const AuthStack = createNativeStackNavigator<AuthStackParamList>();
 const MainStack = createNativeStackNavigator<MainStackParamList>();
@@ -35,6 +36,10 @@ export const RootNavigator: React.FC = () => {
       {isAuthenticated ? (
         <MainStack.Navigator screenOptions={{ headerShown: false }}>
           <MainStack.Screen name="MoviesList" component={HomeScreen} />
+          <MainStack.Screen
+            name="MovieDetails"
+            component={MovieDetailsScreen}
+          />
         </MainStack.Navigator>
       ) : (
         <AuthStack.Navigator screenOptions={{ headerShown: false }}>
