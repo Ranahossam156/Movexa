@@ -15,6 +15,29 @@
       "passwordMin": "كلمة المرور يجب أن تكون 6 أحرف على الأقل"
     }
   },
+  "home": {
+    "popularMovies": "الأفلام الشائعة",
+    "viewDetails": "التفاصيل",
+    "noMoviesTitle": "لا توجد أفلام",
+    "noMoviesSubtitle": "اسحب للأسفل للتحديث والمحاولة مرة أخرى.",
+    "errorTitle": "حدث خطأ ما",
+    "errorSubtitle": "تعذر تحميل الأفلام حاليًا. يرجى المحاولة مرة أخرى.",
+    "retry": "إعادة المحاولة",
+    "logout": "تسجيل الخروج",
+    "loadingMoreError": "فشل تحميل المزيد من الأفلام. اضغط للمحاولة."
+  },
+  "details": {
+    "genre": "التصنيف",
+    "releaseDate": "تاريخ الإصدار",
+    "noDescription": "لا يوجد وصف متاح لهذا الفيلم.",
+    "viewMore": "عرض المزيد",
+    "viewLess": "عرض أقل",
+    "minutes": "{{count}} د",
+    "errorTitle": "تعذر تحميل الفيلم",
+    "errorSubtitle": "يرجى التحقق من اتصالك والمحاولة مرة أخرى.",
+    "retry": "إعادة المحاولة",
+    "cast": "طاقم العمل"
+  },
   "common": {
     "switchLang": "English"
   }

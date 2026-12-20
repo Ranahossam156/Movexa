@@ -15,6 +15,29 @@
       "passwordMin": "Password must be at least 6 characters"
     }
   },
+  "home": {
+    "popularMovies": "Popular Movies",
+    "viewDetails": "Details",
+    "noMoviesTitle": "No Movies Found",
+    "noMoviesSubtitle": "Pull down to refresh and try again.",
+    "errorTitle": "Something Went Wrong",
+    "errorSubtitle": "We couldn't load the movies right now. Please try again.",
+    "retry": "Retry",
+    "logout": "Logout",
+    "loadingMoreError": "Failed to load more movies. Tap to retry."
+  },
+  "details": {
+    "genre": "Genre",
+    "releaseDate": "Release Date",
+    "noDescription": "No description available for this movie.",
+    "viewMore": "View More",
+    "viewLess": "View Less",
+    "minutes": "{{count}}m",
+    "errorTitle": "Couldn't Load Movie",
+    "errorSubtitle": "Please check your connection and try again.",
+    "retry": "Retry",
+    "cast": "Cast"
+  },
   "common": {
     "switchLang": "العربية"
   }
