@@ -11,6 +11,7 @@ import { useResponsive } from '../../../shared/hooks/useResponsive';
 import { getPosterUrl } from '../../../core/config/env';
 import Logo from '../../../assets/images/logo.svg';
 import { Movie } from '../types/movie.types';
+import { useLocalizedNumber } from '../../../shared/hooks/useLocalizedNumber';
 
 interface HeroBannerProps {
   movie: Movie;
@@ -30,6 +31,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   const { flexDirection, textAlign, isRTL } = useRTL();
   const { height, moderateScale } = useResponsive();
   const [imageError, setImageError] = useState(false);
+  const { format } = useLocalizedNumber();
 
   const bannerHeight = Math.min(Math.max(height * 0.48, 340), 460);
   const backdropUrl = getPosterUrl(
@@ -99,6 +101,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               name="log-out-outline"
               size={moderateScale(22)}
               color={colors.textPrimary}
+              style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }}
             />
           </TouchableOpacity>
         </View>
@@ -116,7 +119,10 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
         <View style={[styles.metaRow, { flexDirection }]}>
           <Ionicons name="star" size={14} color={colors.primary} />
           <AppText variant="caption" style={styles.ratingValue}>
-            {movie.vote_average.toFixed(1)}
+            {format(movie.vote_average, {
+              minimumFractionDigits: 1,
+              maximumFractionDigits: 1,
+            })}{' '}
           </AppText>
           {movie.release_date ? (
             <>
@@ -124,7 +130,9 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 •
               </AppText>
               <AppText variant="caption" color={colors.textSecondary}>
-                {movie.release_date.slice(0, 4)}
+                {format(Number(movie.release_date.slice(0, 4)), {
+                  useGrouping: false,
+                })}
               </AppText>
             </>
           ) : null}

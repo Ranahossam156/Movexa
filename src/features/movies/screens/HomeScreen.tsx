@@ -34,7 +34,7 @@ export const HomeScreen: React.FC = () => {
   const { t, i18n } = useTranslation();
   const navigation = useNavigation<NavigationProp>();
   const insets = useSafeAreaInsets();
-  const { textAlign } = useRTL();
+  const { textAlign, flexDirection } = useRTL();
   const { width } = useResponsive();
   const logout = useAuthStore(s => s.logout);
 
@@ -175,7 +175,7 @@ export const HomeScreen: React.FC = () => {
         keyExtractor={item => String(item.id)}
         renderItem={renderItem}
         numColumns={2}
-        columnWrapperStyle={styles.columnWrapper}
+        columnWrapperStyle={[styles.columnWrapper, { flexDirection }]}
         contentContainerStyle={[
           styles.listContent,
           { paddingBottom: insets.bottom + spacing.lg },

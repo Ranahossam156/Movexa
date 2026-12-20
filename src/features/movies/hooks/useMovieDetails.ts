@@ -1,10 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  CastMember,
-  MovieDetails,
-} from '../../features/movies/types/movie.types';
-import { moviesApi } from '../../features/movies/api/moviesApi';
+import { CastMember, MovieDetails } from '../types/movie.types';
+import { moviesApi } from '../api/moviesApi';
 
 const MAX_CAROUSEL_IMAGES = 10;
 const MAX_CAST_MEMBERS = 15;

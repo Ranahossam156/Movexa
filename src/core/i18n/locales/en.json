@@ -12,7 +12,8 @@
     "errors": {
       "emailRequired": "Email is required",
       "emailInvalid": "Enter a valid email address",
-      "passwordMin": "Password must be at least 6 characters"
+      "passwordMin": "Password must be at least 6 characters",
+      "passwordRequired": "Password is required"
     }
   },
   "home": {
