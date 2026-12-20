@@ -25,7 +25,7 @@ export const useMoviesStore = create<MoviesState>((set, get) => ({
   movies: [],
   page: 1,
   totalPages: 1,
-  isLoading: false,
+  isLoading: true,
   isRefreshing: false,
   isLoadingMore: false,
   error: null,

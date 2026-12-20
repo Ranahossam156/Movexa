@@ -62,6 +62,9 @@ export const HomeScreen: React.FC = () => {
     },
     [navigation],
   );
+  const handleOpenSearch = useCallback(() => {
+    navigation.navigate('Search');
+  }, [navigation]);
 
   const handleToggleLanguage = useCallback(async () => {
     const nextLang = i18n.language === 'ar' ? 'en' : 'ar';
@@ -87,6 +90,7 @@ export const HomeScreen: React.FC = () => {
         <HeroBanner
           movie={featuredMovie}
           onPressMovie={handleOpenDetails}
+          onSearchPress={handleOpenSearch}
           onToggleLanguage={handleToggleLanguage}
           onLogout={logout}
         />
@@ -100,6 +104,7 @@ export const HomeScreen: React.FC = () => {
   }, [
     featuredMovie,
     handleOpenDetails,
+    handleOpenSearch,
     handleToggleLanguage,
     logout,
     textAlign,
@@ -184,13 +189,15 @@ export const HomeScreen: React.FC = () => {
         ListHeaderComponent={renderHeader}
         ListFooterComponent={renderFooter}
         ListEmptyComponent={
-          <StateView
-            icon="film-outline"
-            title={t('home.noMoviesTitle')}
-            subtitle={t('home.noMoviesSubtitle')}
-            actionLabel={t('home.retry')}
-            onActionPress={handleRefresh}
-          />
+          !isLoading ? (
+            <StateView
+              icon="film-outline"
+              title={t('home.noMoviesTitle')}
+              subtitle={t('home.noMoviesSubtitle')}
+              actionLabel={t('home.retry')}
+              onActionPress={handleRefresh}
+            />
+          ) : undefined
         }
         refreshControl={
           <RefreshControl

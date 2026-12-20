@@ -39,6 +39,28 @@
     "retry": "Retry",
     "cast": "Cast"
   },
+  "search": {
+    "placeholder": "Search",
+    "topSearches": "Top Searches",
+    "sortAndFilter": "Sort & Filter",
+    "regions": "Regions",
+    "allRegions": "All Regions",
+    "genre": "Genre",
+    "allGenres": "All",
+    "timePeriods": "Time/Periods",
+    "allPeriods": "All Periods",
+    "sort": "Sort",
+    "popularity": "Popularity",
+    "latestRelease": "Latest Release",
+    "topRated": "Top Rated",
+    "reset": "Reset",
+    "apply": "Apply",
+    "emptyTitle": "Not Found",
+    "emptySubtitle": "Sorry, the keyword you entered could not be found. Try another search or adjust your filters.",
+    "errorTitle": "Something Went Wrong",
+    "errorSubtitle": "We couldn't load results right now. Please try again.",
+    "retry": "Retry"
+  },
   "common": {
     "switchLang": "العربية"
   }

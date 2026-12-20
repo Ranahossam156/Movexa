@@ -39,6 +39,28 @@
     "retry": "إعادة المحاولة",
     "cast": "طاقم العمل"
   },
+  "search": {
+    "placeholder": "بحث",
+    "topSearches": "الأكثر بحثًا",
+    "sortAndFilter": "الترتيب والتصفية",
+    "regions": "المناطق",
+    "allRegions": "جميع المناطق",
+    "genre": "التصنيف",
+    "allGenres": "الكل",
+    "timePeriods": "الفترة الزمنية",
+    "allPeriods": "كل السنوات",
+    "sort": "الترتيب",
+    "popularity": "الأكثر شهرة",
+    "latestRelease": "الأحدث إصدارًا",
+    "topRated": "الأعلى تقييمًا",
+    "reset": "إعادة تعيين",
+    "apply": "تطبيق",
+    "emptyTitle": "لا توجد نتائج",
+    "emptySubtitle": "عذرًا، لم نجد نتائج مطابقة. جرّب كلمة بحث أخرى أو عدّل خيارات التصفية.",
+    "errorTitle": "حدث خطأ ما",
+    "errorSubtitle": "تعذر تحميل النتائج حاليًا. يرجى المحاولة مرة أخرى.",
+    "retry": "إعادة المحاولة"
+  },
   "common": {
     "switchLang": "English"
   }

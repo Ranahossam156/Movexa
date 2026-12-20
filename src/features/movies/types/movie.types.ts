@@ -52,3 +52,18 @@ export interface MovieCreditsResponse {
   id: number;
   cast: CastMember[];
 }
+export type MovieSortOption =
+  | 'popularity.desc'
+  | 'primary_release_date.desc'
+  | 'vote_average.desc';
+
+export interface MovieFilters {
+  genreId: number | null;
+  region: string | null;
+  year: number | null;
+  sortBy: MovieSortOption;
+}
+
+export interface GenresResponse {
+  genres: Genre[];
+}

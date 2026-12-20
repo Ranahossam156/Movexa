@@ -16,6 +16,7 @@ import { useLocalizedNumber } from '../../../shared/hooks/useLocalizedNumber';
 interface HeroBannerProps {
   movie: Movie;
   onPressMovie: (movieId: number) => void;
+  onSearchPress: () => void;
   onToggleLanguage: () => void;
   onLogout: () => void;
 }
@@ -23,6 +24,7 @@ interface HeroBannerProps {
 export const HeroBanner: React.FC<HeroBannerProps> = ({
   movie,
   onPressMovie,
+  onSearchPress,
   onToggleLanguage,
   onLogout,
 }) => {
@@ -82,6 +84,19 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
 
         <View style={[styles.actionsRow, { flexDirection }]}>
           <TouchableOpacity
+            onPress={onSearchPress}
+            style={styles.iconButton}
+            hitSlop={8}
+            activeOpacity={0.8}
+          >
+            <Ionicons
+              name="search-outline"
+              size={moderateScale(20)}
+              color={colors.textPrimary}
+            />
+          </TouchableOpacity>
+
+          <TouchableOpacity
             onPress={onToggleLanguage}
             style={styles.langButton}
             activeOpacity={0.8}
@@ -101,7 +116,6 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               name="log-out-outline"
               size={moderateScale(22)}
               color={colors.textPrimary}
-              style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }}
             />
           </TouchableOpacity>
         </View>

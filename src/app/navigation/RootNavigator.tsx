@@ -9,6 +9,7 @@ import { colors } from '../../core/theme';
 import { AuthStackParamList, MainStackParamList } from './types';
 import { HomeScreen } from '../../features/movies/screens/HomeScreen';
 import { MovieDetailsScreen } from '../../features/movies/screens/MovieDetailsScreen';
+import { SearchScreen } from '../../features/movies/screens/SearchScreen';
 
 const AuthStack = createNativeStackNavigator<AuthStackParamList>();
 const MainStack = createNativeStackNavigator<MainStackParamList>();
@@ -40,6 +41,7 @@ export const RootNavigator: React.FC = () => {
             name="MovieDetails"
             component={MovieDetailsScreen}
           />
+          <MainStack.Screen name="Search" component={SearchScreen} />
         </MainStack.Navigator>
       ) : (
         <AuthStack.Navigator screenOptions={{ headerShown: false }}>

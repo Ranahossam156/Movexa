@@ -64,11 +64,11 @@ export const LoginForm: React.FC<LoginFormProps> = ({
         error={errors.password}
       />
 
-      <AppCheckbox
+      {/* <AppCheckbox
         label={t('auth.rememberMe')}
         checked={rememberMe}
         onToggle={onToggleRememberMe}
-      />
+      /> */}
 
       <CustomButton
         title={t('auth.signIn')}
