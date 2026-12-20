@@ -1,0 +1,119 @@
+import React, { useState } from 'react';
+import { View, Image, TouchableOpacity, StyleSheet } from 'react-native';
+import Ionicons from '@react-native-vector-icons/ionicons';
+import { colors, radii, spacing, typography } from '../../../core/theme';
+import { AppText } from '../../../shared/components/AppText';
+import { useRTL } from '../../../shared/hooks/useRTL';
+import { useResponsive } from '../../../shared/hooks/useResponsive';
+import { getPosterUrl } from '../../../core/config/env';
+import { Movie } from '../types/movie.types';
+
+interface MovieCardProps {
+  movie: Movie;
+  cardWidth: number;
+  onPress: (movieId: number) => void;
+}
+
+export const MovieCard: React.FC<MovieCardProps> = React.memo(
+  ({ movie, cardWidth, onPress }) => {
+    const { isRTL, textAlign } = useRTL();
+    const { moderateScale } = useResponsive();
+    const [imageError, setImageError] = useState(false);
+
+    const posterUrl = getPosterUrl(movie.poster_path, 'w342');
+    const posterHeight = Math.round(cardWidth * 1.48);
+    const rating = movie.vote_average.toFixed(1);
+
+    return (
+      <TouchableOpacity
+        activeOpacity={0.85}
+        onPress={() => onPress(movie.id)}
+        style={[styles.container, { width: cardWidth }]}
+      >
+        <View style={[styles.posterWrapper, { height: posterHeight }]}>
+          {posterUrl && !imageError ? (
+            <Image
+              source={{ uri: posterUrl }}
+              style={styles.poster}
+              resizeMode="cover"
+              onError={() => setImageError(true)}
+            />
+          ) : (
+            <View style={styles.fallbackPoster}>
+              <Ionicons
+                name="film-outline"
+                size={moderateScale(36)}
+                color={colors.textSecondary}
+              />
+            </View>
+          )}
+
+          <View
+            style={[
+              styles.ratingBadge,
+              isRTL ? styles.badgeRight : styles.badgeLeft,
+            ]}
+          >
+            <AppText variant="caption" style={styles.ratingText}>
+              {rating}
+            </AppText>
+          </View>
+        </View>
+
+        <AppText
+          variant="body"
+          numberOfLines={2}
+          style={[styles.title, { textAlign }]}
+        >
+          {movie.title}
+        </AppText>
+      </TouchableOpacity>
+    );
+  },
+);
+
+const styles = StyleSheet.create({
+  container: {
+    marginBottom: spacing.md,
+  },
+  posterWrapper: {
+    width: '100%',
+    borderRadius: radii.md,
+    overflow: 'hidden',
+    backgroundColor: colors.surface,
+  },
+  poster: {
+    width: '100%',
+    height: '100%',
+  },
+  fallbackPoster: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.surface,
+  },
+  ratingBadge: {
+    position: 'absolute',
+    top: spacing.sm + 2,
+    backgroundColor: colors.primary,
+    paddingHorizontal: spacing.sm + 2,
+    paddingVertical: spacing.xs,
+    borderRadius: 8,
+  },
+  badgeLeft: {
+    left: spacing.sm + 2,
+  },
+  badgeRight: {
+    right: spacing.sm + 2,
+  },
+  ratingText: {
+    color: colors.textPrimary,
+    fontWeight: typography.weights.bold,
+    fontSize: 12,
+  },
+  title: {
+    marginTop: spacing.sm,
+    fontWeight: typography.weights.semiBold,
+    color: colors.textPrimary,
+  },
+});
