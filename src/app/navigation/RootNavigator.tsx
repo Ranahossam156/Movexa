@@ -1,0 +1,54 @@
+import React, { useEffect, useState } from 'react';
+import { ActivityIndicator, View, StyleSheet } from 'react-native';
+import { NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { LoginScreen } from '../../features/auth/screens/LoginScreen';
+import { useAuthStore } from '../../features/auth/store/useAuthStore';
+import { initI18n } from '../../core/i18n';
+import { colors } from '../../core/theme';
+import { AuthStackParamList, MainStackParamList } from './types';
+
+const AuthStack = createNativeStackNavigator<AuthStackParamList>();
+const MainStack = createNativeStackNavigator<MainStackParamList>();
+
+export const RootNavigator: React.FC = () => {
+  const { isAuthenticated, isHydrated, hydrateSession } = useAuthStore();
+  const [i18nReady, setI18nReady] = useState(false);
+
+  useEffect(() => {
+    Promise.all([initI18n(), hydrateSession()]).finally(() => {
+      setI18nReady(true);
+    });
+  }, [hydrateSession]);
+
+  if (!i18nReady || !isHydrated) {
+    return (
+      <View style={styles.loader}>
+        <ActivityIndicator size="large" color={colors.primary} />
+      </View>
+    );
+  }
+
+  return (
+    <NavigationContainer>
+      {isAuthenticated ? (
+        <MainStack.Navigator screenOptions={{ headerShown: false }}>
+          <MainStack.Screen name="MoviesList" component={() => null} />
+        </MainStack.Navigator>
+      ) : (
+        <AuthStack.Navigator screenOptions={{ headerShown: false }}>
+          <AuthStack.Screen name="Login" component={LoginScreen} />
+        </AuthStack.Navigator>
+      )}
+    </NavigationContainer>
+  );
+};
+
+const styles = StyleSheet.create({
+  loader: {
+    flex: 1,
+    backgroundColor: colors.background,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});
