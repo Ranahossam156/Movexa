@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
+import { useLocalizedNumber } from '../../../shared/hooks/useLocalizedNumber';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useTranslation } from 'react-i18next';
 import { useRTL } from '../../../shared/hooks/useRTL';
@@ -21,19 +22,25 @@ export const MovieMetaRow: React.FC<MovieMetaRowProps> = ({
 }) => {
   const { t } = useTranslation();
   const { flexDirection } = useRTL();
+  const { format } = useLocalizedNumber();
 
   return (
     <View style={[styles.row, { flexDirection }]}>
       <View style={[styles.ratingGroup, { flexDirection }]}>
         <Ionicons name="star" size={16} color={colors.primary} />
         <AppText variant="caption" color={colors.primary} style={styles.rating}>
-          {rating.toFixed(1)}
+          {format(rating, {
+            minimumFractionDigits: 1,
+            maximumFractionDigits: 1,
+          })}{' '}
         </AppText>
       </View>
 
       {releaseDate ? (
         <AppText variant="caption" style={styles.releaseDate}>
-          {releaseDate}
+          {releaseDate.replace(/\d/g, digit =>
+            format(Number(digit), { useGrouping: false }),
+          )}
         </AppText>
       ) : null}
 
@@ -44,7 +51,10 @@ export const MovieMetaRow: React.FC<MovieMetaRowProps> = ({
             color={colors.primary}
             style={styles.pillText}
           >
-            {t('details.minutes', { count: runtime })}
+            {t('details.minutes', {
+              count: format(runtime, { useGrouping: false }),
+              interpolation: { escapeValue: false },
+            })}{' '}
           </AppText>
         </View>
       ) : null}

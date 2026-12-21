@@ -15,7 +15,7 @@ import { MainStackParamList } from '../../../app/navigation/types';
 import { StateView } from '../../../shared/components/StateView';
 import { AppText } from '../../../shared/components/AppText';
 import { useRTL } from '../../../shared/hooks/useRTL';
-import { useMovieDetails } from '../../../shared/hooks/useMovieDetails';
+import { useMovieDetails } from '../hooks/useMovieDetails';
 import { MovieImageCarousel } from '../components/MovieImageCarousel';
 import { MovieMetaRow } from '../components/MovieMetaRow';
 import { CastSection } from '../components/CastSection';

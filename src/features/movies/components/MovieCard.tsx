@@ -7,6 +7,7 @@ import { useRTL } from '../../../shared/hooks/useRTL';
 import { useResponsive } from '../../../shared/hooks/useResponsive';
 import { getPosterUrl } from '../../../core/config/env';
 import { Movie } from '../types/movie.types';
+import { useLocalizedNumber } from '../../../shared/hooks/useLocalizedNumber';
 
 interface MovieCardProps {
   movie: Movie;
@@ -19,11 +20,14 @@ export const MovieCard: React.FC<MovieCardProps> = React.memo(
     const { isRTL, textAlign } = useRTL();
     const { moderateScale } = useResponsive();
     const [imageError, setImageError] = useState(false);
+    const { format } = useLocalizedNumber();
 
     const posterUrl = getPosterUrl(movie.poster_path, 'w342');
     const posterHeight = Math.round(cardWidth * 1.48);
-    const rating = movie.vote_average.toFixed(1);
-
+    const rating = format(movie.vote_average, {
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1,
+    });
     return (
       <TouchableOpacity
         activeOpacity={0.85}

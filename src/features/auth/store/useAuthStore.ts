@@ -42,16 +42,20 @@ export const useAuthStore = create<AuthState>(set => ({
     set({ isAuthenticated: false, userEmail: null, isHydrated: true });
   },
 
-  login: async (email, _password, rememberMe) => {
-    await new Promise(res => setTimeout(res, 600));
-    if (rememberMe) {
-      const payload: SessionData = {
-        email,
-        loggedInAt: new Date().toISOString(),
-      };
-      await storage.setItem(STORAGE_KEYS.AUTH_SESSION, JSON.stringify(payload));
-    }
-    set({ isAuthenticated: true, userEmail: email });
+  login: async (email, _password, _rememberMe) => {
+    await new Promise(resolve => setTimeout(resolve, 600));
+
+    const session: SessionData = {
+      email,
+      loggedInAt: new Date().toISOString(),
+    };
+
+    await storage.setItem(STORAGE_KEYS.AUTH_SESSION, JSON.stringify(session));
+
+    set({
+      isAuthenticated: true,
+      userEmail: email,
+    });
   },
 
   logout: async () => {

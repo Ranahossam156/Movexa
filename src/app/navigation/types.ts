@@ -5,4 +5,5 @@ export type AuthStackParamList = {
 export type MainStackParamList = {
   MoviesList: undefined;
   MovieDetails: { movieId: number };
+  Search: undefined;
 };

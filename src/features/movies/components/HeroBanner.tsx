@@ -11,10 +11,12 @@ import { useResponsive } from '../../../shared/hooks/useResponsive';
 import { getPosterUrl } from '../../../core/config/env';
 import Logo from '../../../assets/images/logo.svg';
 import { Movie } from '../types/movie.types';
+import { useLocalizedNumber } from '../../../shared/hooks/useLocalizedNumber';
 
 interface HeroBannerProps {
   movie: Movie;
   onPressMovie: (movieId: number) => void;
+  onSearchPress: () => void;
   onToggleLanguage: () => void;
   onLogout: () => void;
 }
@@ -22,6 +24,7 @@ interface HeroBannerProps {
 export const HeroBanner: React.FC<HeroBannerProps> = ({
   movie,
   onPressMovie,
+  onSearchPress,
   onToggleLanguage,
   onLogout,
 }) => {
@@ -30,6 +33,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   const { flexDirection, textAlign, isRTL } = useRTL();
   const { height, moderateScale } = useResponsive();
   const [imageError, setImageError] = useState(false);
+  const { format } = useLocalizedNumber();
 
   const bannerHeight = Math.min(Math.max(height * 0.48, 340), 460);
   const backdropUrl = getPosterUrl(
@@ -80,6 +84,19 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
 
         <View style={[styles.actionsRow, { flexDirection }]}>
           <TouchableOpacity
+            onPress={onSearchPress}
+            style={styles.iconButton}
+            hitSlop={8}
+            activeOpacity={0.8}
+          >
+            <Ionicons
+              name="search-outline"
+              size={moderateScale(20)}
+              color={colors.textPrimary}
+            />
+          </TouchableOpacity>
+
+          <TouchableOpacity
             onPress={onToggleLanguage}
             style={styles.langButton}
             activeOpacity={0.8}
@@ -116,7 +133,10 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
         <View style={[styles.metaRow, { flexDirection }]}>
           <Ionicons name="star" size={14} color={colors.primary} />
           <AppText variant="caption" style={styles.ratingValue}>
-            {movie.vote_average.toFixed(1)}
+            {format(movie.vote_average, {
+              minimumFractionDigits: 1,
+              maximumFractionDigits: 1,
+            })}{' '}
           </AppText>
           {movie.release_date ? (
             <>
@@ -124,7 +144,9 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 •
               </AppText>
               <AppText variant="caption" color={colors.textSecondary}>
-                {movie.release_date.slice(0, 4)}
+                {format(Number(movie.release_date.slice(0, 4)), {
+                  useGrouping: false,
+                })}
               </AppText>
             </>
           ) : null}

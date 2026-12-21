@@ -16,7 +16,7 @@ import { getPosterUrl } from '../../../core/config/env';
 import { useRTL } from '../../../shared/hooks/useRTL';
 import { useResponsive } from '../../../shared/hooks/useResponsive';
 
-const AUTO_SWAP_INTERVAL_MS = 4000;
+const AUTO_SWAP_INTERVAL_MS = 2000;
 
 interface MovieImageCarouselProps {
   imagePaths: string[];
