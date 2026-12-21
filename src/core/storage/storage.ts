@@ -1,7 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export const STORAGE_KEYS = {
-  AUTH_SESSION: '@movie_explorer_session',
   LANGUAGE: '@movie_explorer_language',
 } as const;
 

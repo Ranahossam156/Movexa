@@ -1,65 +1,59 @@
 import { create } from 'zustand';
-import { storage, STORAGE_KEYS } from '../../../core/storage/storage';
-
-interface SessionData {
-  email: string;
-  loggedInAt: string;
-}
+import { authApi } from '../api/authApi';
 
 interface AuthState {
   isAuthenticated: boolean;
   isHydrated: boolean;
+
+  userId: string | null;
   userEmail: string | null;
+
   hydrateSession: () => Promise<void>;
+
   login: (
     email: string,
     password: string,
     rememberMe: boolean,
   ) => Promise<void>;
+
+  loginWithGoogle: () => Promise<void>;
+
   logout: () => Promise<void>;
 }
+
+let unsubscribeAuth: (() => void) | null = null;
 
 export const useAuthStore = create<AuthState>(set => ({
   isAuthenticated: false,
   isHydrated: false,
+
+  userId: null,
   userEmail: null,
 
   hydrateSession: async () => {
-    const raw = await storage.getItem(STORAGE_KEYS.AUTH_SESSION);
-    if (raw) {
-      try {
-        const session: SessionData = JSON.parse(raw);
-        set({
-          isAuthenticated: true,
-          userEmail: session.email,
-          isHydrated: true,
-        });
-        return;
-      } catch {
-        await storage.removeItem(STORAGE_KEYS.AUTH_SESSION);
-      }
+    if (unsubscribeAuth) {
+      return;
     }
-    set({ isAuthenticated: false, userEmail: null, isHydrated: true });
-  },
 
-  login: async (email, _password, _rememberMe) => {
-    await new Promise(resolve => setTimeout(resolve, 600));
-
-    const session: SessionData = {
-      email,
-      loggedInAt: new Date().toISOString(),
-    };
-
-    await storage.setItem(STORAGE_KEYS.AUTH_SESSION, JSON.stringify(session));
-
-    set({
-      isAuthenticated: true,
-      userEmail: email,
+    unsubscribeAuth = authApi.subscribeToAuthChanges(user => {
+      set({
+        isAuthenticated: !!user,
+        isHydrated: true,
+        userId: user?.uid ?? null,
+        userEmail: user?.email ?? null,
+      });
     });
   },
 
+  login: async (email, password, _rememberMe) => {
+    await authApi.loginWithEmail(email, password);
+  },
+
+  loginWithGoogle: async () => {
+    await authApi.loginWithGoogle();
+  },
+
   logout: async () => {
-    await storage.removeItem(STORAGE_KEYS.AUTH_SESSION);
-    set({ isAuthenticated: false, userEmail: null });
+    await authApi.logout();
   },
 }));

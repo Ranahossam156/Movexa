@@ -1,36 +1,67 @@
 import React from 'react';
+
 import {
   ScrollView,
-  TouchableOpacity,
   KeyboardAvoidingView,
   Platform,
   StyleSheet,
+  View,
 } from 'react-native';
+
 import { SafeAreaView } from 'react-native-safe-area-context';
+
 import { useTranslation } from 'react-i18next';
+
+import { useNavigation } from '@react-navigation/native';
+
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+
 import { colors, spacing } from '../../../core/theme';
+
+import type { AuthStackParamList } from '../../../app/navigation/types';
+
 import { AppText } from '../../../shared/components/AppText';
+
 import { AuthHeader } from '../components/AuthHeader';
+
 import { AuthBrandHeader } from '../components/AuthBrandHeader';
+
 import { LoginForm } from '../components/LoginForm';
-// import { SocialAuthButtons } from '../components/SocialAuthButtons';
+
+import { SocialAuthButtons } from '../components/SocialAuthButtons';
+
+import { LabeledDivider } from '../components/LabeledDivider';
+
 import { AuthFooterLink } from '../components/AuthFooterLink';
+
 import { useLoginForm } from '../hooks/useLoginForm';
-// import { LabeledDivider } from '../components/LabeledDivider';
+
+type NavigationProp = NativeStackNavigationProp<AuthStackParamList, 'Login'>;
 
 export const LoginScreen: React.FC = () => {
   const { t } = useTranslation();
+
+  const navigation = useNavigation<NavigationProp>();
+
   const {
     email,
     password,
     rememberMe,
+
     loading,
+    emailLoading,
+    googleLoading,
+
     errors,
+    authError,
     isFilled,
+
     handleEmailChange,
     handlePasswordChange,
     toggleRememberMe,
+
     handleSubmit,
+    handleGoogleLogin,
     toggleLanguage,
   } = useLoginForm();
 
@@ -57,6 +88,7 @@ export const LoginScreen: React.FC = () => {
             password={password}
             rememberMe={rememberMe}
             loading={loading}
+            emailLoading={emailLoading}
             errors={errors}
             isFilled={isFilled}
             onEmailChange={handleEmailChange}
@@ -65,20 +97,35 @@ export const LoginScreen: React.FC = () => {
             onSubmit={handleSubmit}
           />
 
-          {/* <TouchableOpacity style={styles.forgotButton}>
-            <AppText variant="label" color={colors.primary}>
-              {t('auth.forgotPassword')}
-            </AppText>
-          </TouchableOpacity> */}
+          {authError ? (
+            <View style={styles.errorContainer}>
+              <AppText
+                variant="caption"
+                color={colors.primary}
+                style={styles.errorText}
+              >
+                {authError}
+              </AppText>
+            </View>
+          ) : null}
 
-          {/* <LabeledDivider label={t('auth.orContinueWith')} /> */}
+          <View style={styles.socialSection}>
+            <LabeledDivider label={t('auth.orContinueWith')} />
 
-          {/* <SocialAuthButtons /> */}
+            <SocialAuthButtons
+              onGooglePress={handleGoogleLogin}
+              loading={googleLoading}
+              disabled={loading}
+            />
+          </View>
 
-          {/* <AuthFooterLink
-            promptText={t('auth.noAccount')}
-            actionText={t('auth.signUp')}
-          /> */}
+          <View style={styles.footer}>
+            <AuthFooterLink
+              promptText={t('auth.noAccount')}
+              actionText={t('auth.signUp')}
+              onActionPress={() => navigation.navigate('SignUp')}
+            />
+          </View>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -86,16 +133,34 @@ export const LoginScreen: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: colors.background },
-  flex: { flex: 1 },
+  safeArea: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+
+  flex: {
+    flex: 1,
+  },
+
   scrollContent: {
     flexGrow: 1,
     paddingHorizontal: spacing.lg,
     paddingBottom: spacing.xl,
   },
-  forgotButton: {
-    alignItems: 'center',
-    marginTop: spacing.lg,
-    marginBottom: spacing.lg,
+
+  errorContainer: {
+    marginTop: spacing.md,
+  },
+
+  errorText: {
+    textAlign: 'center',
+  },
+
+  socialSection: {
+    marginTop: spacing.xl,
+  },
+
+  footer: {
+    marginTop: spacing.xl,
   },
 });
