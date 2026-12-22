@@ -8,7 +8,8 @@ import { useResponsive } from '../../../shared/hooks/useResponsive';
 import { getPosterUrl } from '../../../core/config/env';
 import { Movie } from '../types/movie.types';
 import { useLocalizedNumber } from '../../../shared/hooks/useLocalizedNumber';
-
+import { useFavoriteToggle } from '../../favorites/hooks/useFavoriteToggle';
+import { useTheme } from '../../../shared/hooks/useTheme';
 interface MovieCardProps {
   movie: Movie;
   cardWidth: number;
@@ -21,20 +22,30 @@ export const MovieCard: React.FC<MovieCardProps> = React.memo(
     const { moderateScale } = useResponsive();
     const [imageError, setImageError] = useState(false);
     const { format } = useLocalizedNumber();
+    const { isFavorite, toggleFavoriteFromCard } = useFavoriteToggle();
+    const { colors } = useTheme();
 
+    const favorited = isFavorite(movie.id);
     const posterUrl = getPosterUrl(movie.poster_path, 'w342');
     const posterHeight = Math.round(cardWidth * 1.48);
+
     const rating = format(movie.vote_average, {
       minimumFractionDigits: 1,
       maximumFractionDigits: 1,
     });
+
     return (
       <TouchableOpacity
         activeOpacity={0.85}
         onPress={() => onPress(movie.id)}
         style={[styles.container, { width: cardWidth }]}
       >
-        <View style={[styles.posterWrapper, { height: posterHeight }]}>
+        <View
+          style={[
+            styles.posterWrapper,
+            { height: posterHeight, backgroundColor: colors.surface },
+          ]}
+        >
           {posterUrl && !imageError ? (
             <Image
               source={{ uri: posterUrl }}
@@ -62,6 +73,23 @@ export const MovieCard: React.FC<MovieCardProps> = React.memo(
               {rating}
             </AppText>
           </View>
+
+          <TouchableOpacity
+            activeOpacity={0.8}
+            onPress={() => toggleFavoriteFromCard(movie)}
+            hitSlop={8}
+            style={[
+              styles.favButton,
+              isRTL ? styles.badgeLeft : styles.badgeRight,
+              { backgroundColor: colors.overlay },
+            ]}
+          >
+            <Ionicons
+              name={favorited ? 'bookmark' : 'bookmark-outline'}
+              size={18}
+              color={favorited ? colors.primary : colors.textPrimary}
+            />
+          </TouchableOpacity>
         </View>
 
         <AppText
@@ -118,6 +146,15 @@ const styles = StyleSheet.create({
   title: {
     marginTop: spacing.sm,
     fontWeight: typography.weights.semiBold,
-    color: colors.textPrimary,
+  },
+  favButton: {
+    position: 'absolute',
+    top: spacing.sm + 2,
+    width: 32,
+    height: 32,
+    borderRadius: radii.full,
+    backgroundColor: 'rgba(25, 26, 31, 0.72)',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

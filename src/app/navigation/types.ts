@@ -1,12 +1,20 @@
+import { NavigatorScreenParams } from '@react-navigation/native';
+
 export type AuthStackParamList = {
   Login: undefined;
   SignUp: undefined;
 };
 
+export type MainTabParamList = {
+  Home: undefined;
+  Search: undefined;
+  Favorites: undefined;
+  Profile: undefined;
+};
+
 export type MainStackParamList = {
-  MoviesList: undefined;
+  MainTabs: NavigatorScreenParams<MainTabParamList>;
   MovieDetails: {
     movieId: number;
   };
-  Search: undefined;
 };

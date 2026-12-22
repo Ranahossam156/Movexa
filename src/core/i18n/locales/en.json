@@ -63,6 +63,14 @@
     "sortAndFilter": "Sort & Filter",
     "regions": "Regions",
     "allRegions": "All Regions",
+    "regionNames": {
+      "US": "US",
+      "GB": "UK",
+      "KR": "South Korea",
+      "JP": "Japan",
+      "EG": "Egypt",
+      "FR": "France"
+    },
     "genre": "Genre",
     "allGenres": "All",
     "timePeriods": "Time/Periods",
@@ -79,6 +87,32 @@
     "errorSubtitle": "We couldn't load results right now. Please try again.",
     "retry": "Retry"
   },
+  "tabs": {
+    "home": "Home",
+    "search": "Search",
+    "favorites": "My List",
+    "profile": "Profile"
+  },
+  "favorites": {
+    "title": "My List",
+    "emptyTitle": "Your List is Empty",
+    "emptySubtitle": "Movies you add to your favorites will appear here, even when you're offline.",
+    "offlineBanner": "Offline mode — showing saved favorites",
+    "added": "Added to My List",
+    "removed": "Removed from My List"
+  },
+  "profile": {
+    "title": "Profile",
+    "guest": "Movie Explorer",
+    "settings": "Settings",
+    "darkMode": "Appearance",
+    "light": "Light",
+    "dark": "Dark",
+    "savedMovies": "Saved Movies",
+    "language": "Language",
+    "logout": "Logout"
+  },
+
   "common": {
     "switchLang": "العربية"
   }

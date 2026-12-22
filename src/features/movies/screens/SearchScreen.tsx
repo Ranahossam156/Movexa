@@ -5,16 +5,22 @@ import {
   FlatList,
   TouchableOpacity,
   ActivityIndicator,
-  StatusBar,
   StyleSheet,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import {
+  useNavigation,
+  CompositeNavigationProp,
+} from '@react-navigation/native';
+import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useTranslation } from 'react-i18next';
-import { colors, radii, spacing, typography } from '../../../core/theme';
-import { MainStackParamList } from '../../../app/navigation/types';
+import { radii, spacing, typography } from '../../../core/theme';
+import {
+  MainStackParamList,
+  MainTabParamList,
+} from '../../../app/navigation/types';
 import { useSearchMovies } from '../hooks/useSearchMovies';
 import { MovieCard } from '../components/MovieCard';
 import { SortFilterModal } from '../components/SortFilterModal';
@@ -22,17 +28,22 @@ import { StateView } from '../../../shared/components/StateView';
 import { AppText } from '../../../shared/components/AppText';
 import { useRTL } from '../../../shared/hooks/useRTL';
 import { useResponsive } from '../../../shared/hooks/useResponsive';
+import { useTheme } from '../../../shared/hooks/useTheme';
 import { Movie } from '../types/movie.types';
 import { TopSearchRow } from '../components/ TopSearchRow';
 
-type NavigationProp = NativeStackNavigationProp<MainStackParamList, 'Search'>;
+type NavigationProp = CompositeNavigationProp<
+  BottomTabNavigationProp<MainTabParamList, 'Search'>,
+  NativeStackNavigationProp<MainStackParamList>
+>;
 
 export const SearchScreen: React.FC = () => {
   const { t } = useTranslation();
   const navigation = useNavigation<NavigationProp>();
   const insets = useSafeAreaInsets();
-  const { isRTL, flexDirection, textAlign, writingDirection } = useRTL();
-  const { width, moderateScale } = useResponsive();
+  const { flexDirection, textAlign, writingDirection } = useRTL();
+  const { width } = useResponsive();
+  const { colors } = useTheme();
 
   const [isFocused, setIsFocused] = useState(false);
   const [filterVisible, setFilterVisible] = useState(false);
@@ -53,7 +64,8 @@ export const SearchScreen: React.FC = () => {
     retry,
   } = useSearchMovies();
 
-  const cardWidth = useMemo(() => (width - spacing.md * 3) / 2, [width]);
+  const { moderateScale, gridColumns, getCardWidth } = useResponsive();
+  const cardWidth = useMemo(() => getCardWidth(spacing.md), [getCardWidth]);
   const showTopSearches =
     isFocused && query.trim().length === 0 && !hasActiveFilters;
 
@@ -83,28 +95,26 @@ export const SearchScreen: React.FC = () => {
   );
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top + spacing.sm }]}>
-      <StatusBar barStyle="light-content" />
-
-      {/* Search Header */}
+    <View
+      style={[
+        styles.container,
+        {
+          backgroundColor: colors.background,
+          paddingTop: insets.top + spacing.sm,
+        },
+      ]}
+    >
       <View style={[styles.headerRow, { flexDirection }]}>
-        <TouchableOpacity
-          onPress={() => navigation.goBack()}
-          style={styles.backButton}
-          hitSlop={8}
-        >
-          <Ionicons
-            name={isRTL ? 'arrow-forward' : 'arrow-back'}
-            size={moderateScale(22)}
-            color={colors.textPrimary}
-          />
-        </TouchableOpacity>
-
         <View
           style={[
             styles.searchBox,
-            { flexDirection },
-            isFocused && styles.searchBoxFocused,
+            {
+              flexDirection,
+              backgroundColor: isFocused
+                ? colors.surfaceFocused
+                : colors.surface,
+              borderColor: isFocused ? colors.borderFocused : 'transparent',
+            },
           ]}
         >
           <Ionicons
@@ -124,6 +134,7 @@ export const SearchScreen: React.FC = () => {
             style={[
               styles.input,
               {
+                color: colors.textPrimary,
                 textAlign,
                 writingDirection,
                 fontSize: moderateScale(typography.sizes.label),
@@ -146,7 +157,11 @@ export const SearchScreen: React.FC = () => {
           onPress={() => setFilterVisible(true)}
           style={[
             styles.filterButton,
-            hasActiveFilters && styles.filterButtonActive,
+            { backgroundColor: colors.surfaceFocused },
+            hasActiveFilters && {
+              borderWidth: 1,
+              borderColor: colors.primary,
+            },
           ]}
         >
           <Ionicons
@@ -154,11 +169,14 @@ export const SearchScreen: React.FC = () => {
             size={moderateScale(22)}
             color={colors.primary}
           />
-          {hasActiveFilters ? <View style={styles.activeDot} /> : null}
+          {hasActiveFilters ? (
+            <View
+              style={[styles.activeDot, { backgroundColor: colors.primary }]}
+            />
+          ) : null}
         </TouchableOpacity>
       </View>
 
-      {/* Body */}
       {isLoading && movies.length === 0 ? (
         <View style={styles.centered}>
           <ActivityIndicator size="large" color={colors.primary} />
@@ -178,10 +196,7 @@ export const SearchScreen: React.FC = () => {
           keyExtractor={item => String(item.id)}
           renderItem={renderTopSearchItem}
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={[
-            styles.topSearchesContent,
-            { paddingBottom: insets.bottom + spacing.lg },
-          ]}
+          contentContainerStyle={styles.topSearchesContent}
           ListHeaderComponent={
             <AppText
               variant="label"
@@ -198,16 +213,15 @@ export const SearchScreen: React.FC = () => {
         </View>
       ) : (
         <FlatList
-          key="grid-results"
+          key={`grid-results-${gridColumns}`}
           data={movies}
           keyExtractor={item => String(item.id)}
           renderItem={renderGridItem}
-          numColumns={2}
+          numColumns={gridColumns}
           keyboardShouldPersistTaps="handled"
-          columnWrapperStyle={styles.columnWrapper}
+          columnWrapperStyle={[styles.columnWrapper, { flexDirection }]}
           contentContainerStyle={[
             styles.gridContent,
-            { paddingBottom: insets.bottom + spacing.lg },
             movies.length === 0 && styles.emptyContent,
           ]}
           ListEmptyComponent={
@@ -244,7 +258,6 @@ export const SearchScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.background,
   },
   headerRow: {
     alignItems: 'center',
@@ -252,43 +265,25 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
     gap: spacing.sm + 2,
   },
-  backButton: {
-    width: 36,
-    height: 36,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   searchBox: {
     flex: 1,
     height: 52,
     borderRadius: radii.md,
-    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: 'transparent',
     paddingHorizontal: spacing.md - 2,
     alignItems: 'center',
     gap: spacing.sm + 2,
   },
-  searchBoxFocused: {
-    backgroundColor: colors.surfaceFocused,
-    borderColor: colors.borderFocused,
-  },
   input: {
     flex: 1,
-    color: colors.textPrimary,
     fontWeight: typography.weights.medium,
   },
   filterButton: {
     width: 52,
     height: 52,
     borderRadius: radii.md,
-    backgroundColor: colors.surfaceFocused,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  filterButtonActive: {
-    borderWidth: 1,
-    borderColor: colors.primary,
   },
   activeDot: {
     position: 'absolute',
@@ -297,7 +292,6 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: radii.full,
-    backgroundColor: colors.primary,
   },
   centered: {
     flex: 1,
@@ -306,21 +300,22 @@ const styles = StyleSheet.create({
   },
   topSearchesContent: {
     paddingHorizontal: spacing.md,
+    paddingBottom: spacing.lg,
   },
   sectionTitle: {
     fontSize: 18,
     fontWeight: typography.weights.bold,
-    color: colors.textPrimary,
     marginBottom: spacing.md,
   },
   gridContent: {
     flexGrow: 1,
+    paddingBottom: spacing.lg,
   },
   emptyContent: {
     justifyContent: 'center',
   },
   columnWrapper: {
-    justifyContent: 'space-between',
+    gap: spacing.md,
     paddingHorizontal: spacing.md,
   },
   footerLoader: {

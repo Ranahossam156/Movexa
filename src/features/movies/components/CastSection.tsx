@@ -2,11 +2,12 @@ import React, { useState } from 'react';
 import { View, FlatList, Image, StyleSheet } from 'react-native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useTranslation } from 'react-i18next';
-import { colors, radii, spacing, typography } from '../../../core/theme';
+import { radii, spacing, typography } from '../../../core/theme';
 import { AppText } from '../../../shared/components/AppText';
 import { getPosterUrl } from '../../../core/config/env';
 import { useRTL } from '../../../shared/hooks/useRTL';
 import { useResponsive } from '../../../shared/hooks/useResponsive';
+import { useTheme } from '../../../shared/hooks/useTheme';
 import { CastMember } from '../types/movie.types';
 
 interface CastSectionProps {
@@ -16,6 +17,7 @@ interface CastSectionProps {
 const CastItem: React.FC<{ member: CastMember }> = React.memo(({ member }) => {
   const { flexDirection, textAlign } = useRTL();
   const { moderateScale } = useResponsive();
+  const { colors } = useTheme();
   const [imageError, setImageError] = useState(false);
 
   const avatarSize = moderateScale(56);
@@ -26,7 +28,11 @@ const CastItem: React.FC<{ member: CastMember }> = React.memo(({ member }) => {
       <View
         style={[
           styles.avatarWrapper,
-          { width: avatarSize, height: avatarSize },
+          {
+            width: avatarSize,
+            height: avatarSize,
+            backgroundColor: colors.surface,
+          },
         ]}
       >
         {avatarUrl && !imageError ? (
@@ -101,7 +107,6 @@ const styles = StyleSheet.create({
     gap: spacing.sm + 4,
   },
   sectionTitle: {
-    color: colors.textPrimary,
     fontWeight: typography.weights.bold,
   },
   listContent: {
@@ -115,7 +120,6 @@ const styles = StyleSheet.create({
   avatarWrapper: {
     borderRadius: radii.full,
     overflow: 'hidden',
-    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -128,7 +132,6 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   name: {
-    color: colors.textPrimary,
     fontWeight: typography.weights.semiBold,
   },
   character: {
