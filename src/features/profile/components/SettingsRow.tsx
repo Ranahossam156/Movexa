@@ -1,102 +1,52 @@
 import React from 'react';
-import { View, TouchableOpacity, Switch, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import { useTheme } from '../../../shared/hooks/useTheme';
-import { useRTL } from '../../../shared/hooks/useRTL';
-import { AppText } from '../../../shared/components/AppText';
 import { spacing } from '../../../core/theme';
-
-type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
+import { AppText } from '../../../shared/components/AppText';
+import { useRTL } from '../../../shared/hooks/useRTL';
+import { useTheme } from '../../../shared/hooks/useTheme';
 
 interface SettingsRowProps {
-  icon: IoniconName;
+  icon: React.ComponentProps<typeof Ionicons>['name'];
   label: string;
-  onPress?: () => void;
-  valueText?: string;
-  showChevron?: boolean;
-  switchValue?: boolean;
-  onSwitchChange?: (value: boolean) => void;
-  accent?: boolean;
+  trailing: React.ReactNode;
+  iconSize: number;
 }
 
 export const SettingsRow: React.FC<SettingsRowProps> = ({
   icon,
   label,
-  onPress,
-  valueText,
-  showChevron = false,
-  switchValue,
-  onSwitchChange,
-  accent = false,
+  trailing,
+  iconSize,
 }) => {
+  const { flexDirection, textAlign } = useRTL();
   const { colors } = useTheme();
-  const { flexDirection, isRTL } = useRTL();
-  const isSwitchRow = typeof switchValue === 'boolean' && !!onSwitchChange;
 
-  const iconColor = accent ? colors.primary : colors.textPrimary;
-  const labelColor = accent ? colors.primary : colors.textPrimary;
-
-  const content = (
+  return (
     <View style={[styles.row, { flexDirection }]}>
-      <View style={[styles.left, { flexDirection }]}>
-        <Ionicons name={icon} size={22} color={iconColor} />
-        <AppText variant="label" color={labelColor} style={styles.label}>
-          {label}
-        </AppText>
-      </View>
-
-      <View style={[styles.right, { flexDirection }]}>
-        {valueText ? (
-          <AppText variant="label" color={colors.textPrimary}>
-            {valueText}
-          </AppText>
-        ) : null}
-
-        {isSwitchRow ? (
-          <Switch
-            value={switchValue}
-            onValueChange={onSwitchChange}
-            trackColor={{ false: colors.border, true: colors.primary }}
-            thumbColor="#FFFFFF"
-          />
-        ) : showChevron ? (
-          <Ionicons
-            name={isRTL ? 'chevron-back' : 'chevron-forward'}
-            size={18}
-            color={colors.textSecondary}
-          />
-        ) : null}
-      </View>
+      <Ionicons name={icon} size={iconSize} color={colors.textSecondary} />
+      <AppText
+        variant="label"
+        color={colors.textPrimary}
+        numberOfLines={1}
+        style={[styles.rowLabel, { textAlign }]}
+      >
+        {label}
+      </AppText>
+      {trailing}
     </View>
   );
-
-  if (onPress) {
-    return (
-      <TouchableOpacity activeOpacity={0.75} onPress={onPress}>
-        {content}
-      </TouchableOpacity>
-    );
-  }
-
-  return content;
 };
 
 const styles = StyleSheet.create({
   row: {
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: spacing.md + 2,
-  },
-  left: {
+    minHeight: 60,
     alignItems: 'center',
     gap: spacing.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+  },
+  rowLabel: {
     flex: 1,
-  },
-  label: {
-    fontSize: 16,
-  },
-  right: {
-    alignItems: 'center',
-    gap: spacing.sm,
   },
 });

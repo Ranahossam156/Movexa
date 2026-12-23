@@ -1,21 +1,26 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import { AppText } from '../../../shared/components/AppText';
-import { colors, spacing, typography } from '../../../core/theme';
+import { spacing, typography } from '../../../core/theme';
+import { useTheme } from '../../../shared/hooks/useTheme';
 
 interface LabeledDividerProps {
   label: string;
 }
 
-export const LabeledDivider: React.FC<LabeledDividerProps> = ({ label }) => (
-  <View style={styles.row}>
-    <View style={styles.line} />
-    <AppText variant="caption" color={colors.textPrimary} style={styles.text}>
-      {label}
-    </AppText>
-    <View style={styles.line} />
-  </View>
-);
+export const LabeledDivider: React.FC<LabeledDividerProps> = ({ label }) => {
+  const { colors } = useTheme();
+
+  return (
+    <View style={styles.row}>
+      <View style={[styles.line, { backgroundColor: colors.divider }]} />
+      <AppText variant="caption" color={colors.textPrimary} style={styles.text}>
+        {label}
+      </AppText>
+      <View style={[styles.line, { backgroundColor: colors.divider }]} />
+    </View>
+  );
+};
 
 const styles = StyleSheet.create({
   row: {
@@ -26,7 +31,6 @@ const styles = StyleSheet.create({
   line: {
     flex: 1,
     height: 1,
-    backgroundColor: colors.divider,
   },
   text: {
     marginHorizontal: spacing.md,

@@ -11,10 +11,11 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Stop, Rect } from 'react-native-svg';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import { colors, radii, spacing } from '../../../core/theme';
+import { radii, spacing } from '../../../core/theme';
 import { getPosterUrl } from '../../../core/config/env';
 import { useRTL } from '../../../shared/hooks/useRTL';
 import { useResponsive } from '../../../shared/hooks/useResponsive';
+import { useTheme } from '../../../shared/hooks/useTheme';
 
 const AUTO_SWAP_INTERVAL_MS = 2000;
 
@@ -30,11 +31,17 @@ const CarouselSlide: React.FC<{
 }> = React.memo(({ path, width, height }) => {
   const [failed, setFailed] = useState(false);
   const { moderateScale } = useResponsive();
+  const { colors } = useTheme();
   const uri = getPosterUrl(path, 'w780');
 
   if (!uri || failed) {
     return (
-      <View style={[styles.fallbackSlide, { width, height }]}>
+      <View
+        style={[
+          styles.fallbackSlide,
+          { width, height, backgroundColor: colors.surface },
+        ]}
+      >
         <Ionicons
           name="image-outline"
           size={moderateScale(48)}
@@ -61,6 +68,7 @@ export const MovieImageCarousel: React.FC<MovieImageCarouselProps> = ({
   const insets = useSafeAreaInsets();
   const { isRTL, flexDirection } = useRTL();
   const { width, height, moderateScale } = useResponsive();
+  const { colors } = useTheme();
   const [activeIndex, setActiveIndex] = useState(0);
 
   const flatListRef = useRef<FlatList<string>>(null);
@@ -110,13 +118,19 @@ export const MovieImageCarousel: React.FC<MovieImageCarouselProps> = ({
   );
 
   return (
-    <View style={[styles.container, { height: carouselHeight }]}>
+    <View
+      style={[
+        styles.container,
+        { height: carouselHeight, backgroundColor: colors.surface },
+      ]}
+    >
       {imagePaths.length > 0 ? (
         <FlatList
           ref={flatListRef}
           data={imagePaths}
           keyExtractor={(item, index) => `${item}-${index}`}
           horizontal
+          inverted={isRTL}
           pagingEnabled
           showsHorizontalScrollIndicator={false}
           getItemLayout={getItemLayout}
@@ -132,7 +146,12 @@ export const MovieImageCarousel: React.FC<MovieImageCarouselProps> = ({
           )}
         />
       ) : (
-        <View style={[styles.fallbackSlide, { width, height: carouselHeight }]}>
+        <View
+          style={[
+            styles.fallbackSlide,
+            { width, height: carouselHeight, backgroundColor: colors.surface },
+          ]}
+        >
           <Ionicons
             name="film-outline"
             size={moderateScale(52)}
@@ -172,7 +191,7 @@ export const MovieImageCarousel: React.FC<MovieImageCarouselProps> = ({
       >
         <TouchableOpacity
           onPress={onBackPress}
-          style={styles.backButton}
+          style={[styles.backButton, { backgroundColor: colors.overlay }]}
           hitSlop={10}
           activeOpacity={0.8}
         >
@@ -185,11 +204,20 @@ export const MovieImageCarousel: React.FC<MovieImageCarouselProps> = ({
       </View>
 
       {imagePaths.length > 1 ? (
-        <View style={styles.dotsContainer} pointerEvents="none">
+        <View
+          style={[styles.dotsContainer, { flexDirection }]}
+          pointerEvents="none"
+        >
           {imagePaths.map((_, index) => (
             <View
               key={index}
-              style={[styles.dot, index === activeIndex && styles.dotActive]}
+              style={[
+                styles.dot,
+                index === activeIndex && [
+                  styles.dotActive,
+                  { backgroundColor: colors.primary },
+                ],
+              ]}
             />
           ))}
         </View>
@@ -201,12 +229,10 @@ export const MovieImageCarousel: React.FC<MovieImageCarouselProps> = ({
 const styles = StyleSheet.create({
   container: {
     width: '100%',
-    backgroundColor: colors.surface,
   },
   fallbackSlide: {
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.surface,
   },
   topBar: {
     position: 'absolute',
@@ -219,7 +245,6 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: radii.full,
-    backgroundColor: 'rgba(25, 26, 31, 0.65)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -228,7 +253,6 @@ const styles = StyleSheet.create({
     bottom: spacing.sm + 4,
     left: 0,
     right: 0,
-    flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
     gap: 6,
@@ -241,6 +265,5 @@ const styles = StyleSheet.create({
   },
   dotActive: {
     width: 18,
-    backgroundColor: colors.primary,
   },
 });

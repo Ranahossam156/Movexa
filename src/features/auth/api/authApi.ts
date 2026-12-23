@@ -5,16 +5,15 @@ import {
   signOut,
   onAuthStateChanged,
   GoogleAuthProvider,
+  createUserWithEmailAndPassword,
+  updateProfile,
 } from '@react-native-firebase/auth';
 import { Platform } from 'react-native';
 import {
   GoogleSignin,
   isSuccessResponse,
 } from '@react-native-google-signin/google-signin';
-import {
-  createUserWithEmailAndPassword,
-  updateProfile,
-} from '@react-native-firebase/auth';
+
 import { ENV } from '../../../core/config/env';
 
 export const configureGoogleSignIn = () => {

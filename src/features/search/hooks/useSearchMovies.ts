@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { moviesApi } from '../api/moviesApi';
-import { Genre, Movie, MovieFilters } from '../types/movie.types';
+import { Genre, Movie, MovieFilters } from '../../movies/types/movie.types';
+import { moviesApi } from '../../movies/api/moviesApi';
 
 export const DEFAULT_FILTERS: MovieFilters = {
   genreId: null,

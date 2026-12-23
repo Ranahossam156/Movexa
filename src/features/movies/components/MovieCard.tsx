@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Image, TouchableOpacity, StyleSheet } from 'react-native';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import { colors, radii, spacing, typography } from '../../../core/theme';
+import { radii, spacing, typography } from '../../../core/theme';
 import { AppText } from '../../../shared/components/AppText';
 import { useRTL } from '../../../shared/hooks/useRTL';
 import { useResponsive } from '../../../shared/hooks/useResponsive';
@@ -10,6 +10,7 @@ import { Movie } from '../types/movie.types';
 import { useLocalizedNumber } from '../../../shared/hooks/useLocalizedNumber';
 import { useFavoriteToggle } from '../../favorites/hooks/useFavoriteToggle';
 import { useTheme } from '../../../shared/hooks/useTheme';
+
 interface MovieCardProps {
   movie: Movie;
   cardWidth: number;
@@ -20,10 +21,10 @@ export const MovieCard: React.FC<MovieCardProps> = React.memo(
   ({ movie, cardWidth, onPress }) => {
     const { isRTL, textAlign } = useRTL();
     const { moderateScale } = useResponsive();
-    const [imageError, setImageError] = useState(false);
     const { format } = useLocalizedNumber();
     const { isFavorite, toggleFavoriteFromCard } = useFavoriteToggle();
     const { colors } = useTheme();
+    const [imageError, setImageError] = useState(false);
 
     const favorited = isFavorite(movie.id);
     const posterUrl = getPosterUrl(movie.poster_path, 'w342');
@@ -54,7 +55,12 @@ export const MovieCard: React.FC<MovieCardProps> = React.memo(
               onError={() => setImageError(true)}
             />
           ) : (
-            <View style={styles.fallbackPoster}>
+            <View
+              style={[
+                styles.fallbackPoster,
+                { backgroundColor: colors.surface },
+              ]}
+            >
               <Ionicons
                 name="film-outline"
                 size={moderateScale(36)}
@@ -66,10 +72,15 @@ export const MovieCard: React.FC<MovieCardProps> = React.memo(
           <View
             style={[
               styles.ratingBadge,
+              { backgroundColor: colors.primary },
               isRTL ? styles.badgeRight : styles.badgeLeft,
             ]}
           >
-            <AppText variant="caption" style={styles.ratingText}>
+            <AppText
+              variant="caption"
+              color={colors.onPrimary}
+              style={styles.ratingText}
+            >
               {rating}
             </AppText>
           </View>
@@ -112,7 +123,6 @@ const styles = StyleSheet.create({
     width: '100%',
     borderRadius: radii.md,
     overflow: 'hidden',
-    backgroundColor: colors.surface,
   },
   poster: {
     width: '100%',
@@ -122,12 +132,10 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.surface,
   },
   ratingBadge: {
     position: 'absolute',
     top: spacing.sm + 2,
-    backgroundColor: colors.primary,
     paddingHorizontal: spacing.sm + 2,
     paddingVertical: spacing.xs,
     borderRadius: 8,
@@ -139,7 +147,6 @@ const styles = StyleSheet.create({
     right: spacing.sm + 2,
   },
   ratingText: {
-    color: colors.textPrimary,
     fontWeight: typography.weights.bold,
     fontSize: 12,
   },
@@ -153,7 +160,6 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: radii.full,
-    backgroundColor: 'rgba(25, 26, 31, 0.72)',
     alignItems: 'center',
     justifyContent: 'center',
   },

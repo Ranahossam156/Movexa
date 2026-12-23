@@ -1,9 +1,10 @@
 import React from 'react';
 import { View, TouchableOpacity, StyleSheet } from 'react-native';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import { colors, radii, spacing, typography } from '../../../core/theme';
+import { radii, spacing, typography } from '../../../core/theme';
 import { AppText } from '../../../shared/components/AppText';
 import { useRTL } from '../../../shared/hooks/useRTL';
+import { useTheme } from '../../../shared/hooks/useTheme';
 
 interface AuthHeaderProps {
   languageLabel: string;
@@ -17,6 +18,7 @@ export const AuthHeader: React.FC<AuthHeaderProps> = ({
   onToggleLanguage,
 }) => {
   const { isRTL, flexDirection } = useRTL();
+  const { colors } = useTheme();
 
   return (
     <View style={[styles.headerRow, { flexDirection }]}>
@@ -36,7 +38,10 @@ export const AuthHeader: React.FC<AuthHeaderProps> = ({
         <View style={styles.backButton} />
       )}
 
-      <TouchableOpacity onPress={onToggleLanguage} style={styles.langButton}>
+      <TouchableOpacity
+        onPress={onToggleLanguage}
+        style={[styles.langButton, { borderColor: colors.border }]}
+      >
         <AppText
           variant="caption"
           color={colors.primary}
@@ -66,7 +71,8 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xs + 2,
     borderRadius: radii.md,
     borderWidth: 1,
-    borderColor: colors.border,
   },
-  langText: { fontWeight: typography.weights.semiBold },
+  langText: {
+    fontWeight: typography.weights.semiBold,
+  },
 });

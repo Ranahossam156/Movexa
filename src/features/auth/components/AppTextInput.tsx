@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { View, TextInput, StyleSheet, TextInputProps } from 'react-native';
-import { colors, radii, spacing, typography } from '../../../core/theme';
+import { radii, spacing, typography } from '../../../core/theme';
 import { AppText } from '../../../shared/components/AppText';
 import { useRTL } from '../../../shared/hooks/useRTL';
 import { useResponsive } from '../../../shared/hooks/useResponsive';
+import { useTheme } from '../../../shared/hooks/useTheme';
 
 export interface AppTextInputProps extends TextInputProps {
   error?: string;
@@ -23,6 +24,7 @@ export const AppTextInput: React.FC<AppTextInputProps> = ({
 }) => {
   const { flexDirection, textAlign, writingDirection } = useRTL();
   const { moderateScale } = useResponsive();
+  const { colors } = useTheme();
   const [focused, setFocused] = useState(false);
 
   const iconColor = focused
@@ -36,14 +38,22 @@ export const AppTextInput: React.FC<AppTextInputProps> = ({
       <View
         style={[
           styles.container,
-          { flexDirection, height: moderateScale(58) },
-          focused && styles.focused,
-          Boolean(error) && !focused && styles.errorBorder,
+          {
+            flexDirection,
+            height: moderateScale(58),
+            backgroundColor: focused ? colors.surfaceFocused : colors.surface,
+            borderColor: focused
+              ? colors.borderFocused
+              : error
+              ? colors.primary
+              : 'transparent',
+          },
         ]}
       >
         {renderLeftIcon && <View>{renderLeftIcon(iconColor)}</View>}
 
         <TextInput
+          key={writingDirection}
           {...rest}
           value={value}
           placeholderTextColor={colors.textSecondary}
@@ -59,11 +69,11 @@ export const AppTextInput: React.FC<AppTextInputProps> = ({
           style={[
             styles.input,
             {
+              color: focused ? colors.primary : colors.textPrimary,
               textAlign,
               writingDirection,
               fontSize: moderateScale(typography.sizes.label),
             },
-            focused && { color: colors.primary },
             style,
           ]}
         />
@@ -88,22 +98,12 @@ const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
     gap: 12,
-    backgroundColor: colors.surface,
     borderRadius: radii.md,
     borderWidth: 1,
-    borderColor: 'transparent',
     paddingHorizontal: spacing.md,
-  },
-  focused: {
-    backgroundColor: colors.surfaceFocused,
-    borderColor: colors.borderFocused,
-  },
-  errorBorder: {
-    borderColor: colors.primary,
   },
   input: {
     flex: 1,
-    color: colors.textPrimary,
     fontWeight: typography.weights.medium,
   },
   errorText: {

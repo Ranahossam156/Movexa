@@ -21,7 +21,6 @@ import { useFavoriteToggle } from '../../favorites/hooks/useFavoriteToggle';
 import { MovieImageCarousel } from '../components/MovieImageCarousel';
 import { MovieMetaRow } from '../components/MovieMetaRow';
 import { CastSection } from '../components/CastSection';
-
 type DetailsRouteProp = RouteProp<MainStackParamList, 'MovieDetails'>;
 
 export const MovieDetailsScreen: React.FC = () => {

@@ -1,8 +1,9 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
-import { colors, spacing, typography } from '../../../core/theme';
+import { spacing } from '../../../core/theme';
 import { AppText } from '../../../shared/components/AppText';
 import Logo from '../../../assets/images/logo.svg';
+
 interface AuthBrandHeaderProps {
   title: string;
 }
@@ -23,12 +24,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: spacing.lg,
     marginBottom: spacing.md,
-  },
-  logoText: {
-    fontSize: 82,
-    lineHeight: 90,
-    fontWeight: typography.weights.black,
-    color: colors.primary,
   },
   heading: {
     textAlign: 'center',

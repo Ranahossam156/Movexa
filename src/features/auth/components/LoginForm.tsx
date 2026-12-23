@@ -7,13 +7,11 @@ import { PasswordInput } from './PasswordInput';
 import type { LoginFormErrors } from '../hooks/useLoginForm';
 import MailIcon from '../../../assets/images/mail.svg';
 import { AppTextInput } from './AppTextInput';
-import { AppCheckbox } from './AppCheckbox';
 import { useResponsive } from '../../../shared/hooks/useResponsive';
 
 interface LoginFormProps {
   email: string;
   password: string;
-  rememberMe: boolean;
 
   loading: boolean;
   emailLoading: boolean;
@@ -23,21 +21,18 @@ interface LoginFormProps {
 
   onEmailChange: (text: string) => void;
   onPasswordChange: (text: string) => void;
-  onToggleRememberMe: () => void;
   onSubmit: () => void;
 }
 
 export const LoginForm: React.FC<LoginFormProps> = ({
   email,
   password,
-  rememberMe,
   loading,
   emailLoading,
   errors,
   isFilled,
   onEmailChange,
   onPasswordChange,
-  onToggleRememberMe,
   onSubmit,
 }) => {
   const { t } = useTranslation();
@@ -68,12 +63,6 @@ export const LoginForm: React.FC<LoginFormProps> = ({
         placeholder={t('auth.passwordPlaceholder')}
         error={errors.password}
       />
-
-      {/* <AppCheckbox
-        label={t('auth.rememberMe')}
-        checked={rememberMe}
-        onToggle={onToggleRememberMe}
-      /> */}
 
       <CustomButton
         title={t('auth.signIn')}

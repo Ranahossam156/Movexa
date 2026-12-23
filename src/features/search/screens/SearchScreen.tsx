@@ -21,16 +21,16 @@ import {
   MainStackParamList,
   MainTabParamList,
 } from '../../../app/navigation/types';
-import { useSearchMovies } from '../hooks/useSearchMovies';
-import { MovieCard } from '../components/MovieCard';
+import { MovieCard } from '../../movies/components/MovieCard';
 import { SortFilterModal } from '../components/SortFilterModal';
 import { StateView } from '../../../shared/components/StateView';
 import { AppText } from '../../../shared/components/AppText';
 import { useRTL } from '../../../shared/hooks/useRTL';
 import { useResponsive } from '../../../shared/hooks/useResponsive';
 import { useTheme } from '../../../shared/hooks/useTheme';
-import { Movie } from '../types/movie.types';
-import { TopSearchRow } from '../components/ TopSearchRow';
+import { Movie } from '../../movies/types/movie.types';
+import { TopSearchRow } from '../components/TopSearchRow';
+import { useSearchMovies } from '../hooks/useSearchMovies';
 
 type NavigationProp = CompositeNavigationProp<
   BottomTabNavigationProp<MainTabParamList, 'Search'>,
@@ -42,7 +42,6 @@ export const SearchScreen: React.FC = () => {
   const navigation = useNavigation<NavigationProp>();
   const insets = useSafeAreaInsets();
   const { flexDirection, textAlign, writingDirection } = useRTL();
-  const { width } = useResponsive();
   const { colors } = useTheme();
 
   const [isFocused, setIsFocused] = useState(false);
@@ -123,6 +122,7 @@ export const SearchScreen: React.FC = () => {
             color={isFocused ? colors.primary : colors.textSecondary}
           />
           <TextInput
+            key={writingDirection}
             value={query}
             onChangeText={setQuery}
             placeholder={t('search.placeholder')}
