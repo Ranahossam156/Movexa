@@ -1,9 +1,10 @@
-import { TMDB_READ_ACCESS_TOKEN } from '@env';
+import { TMDB_READ_ACCESS_TOKEN, GOOGLE_WEB_CLIENT_ID } from '@env';
 
 export const ENV = {
   TMDB_BASE_URL: 'https://api.themoviedb.org/3',
   TMDB_IMAGE_BASE_URL: 'https://image.tmdb.org/t/p',
   TMDB_READ_ACCESS_TOKEN,
+  GOOGLE_WEB_CLIENT_ID,
 } as const;
 
 export const getPosterUrl = (

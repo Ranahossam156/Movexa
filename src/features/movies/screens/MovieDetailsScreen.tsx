@@ -4,21 +4,24 @@ import {
   ScrollView,
   ActivityIndicator,
   TouchableOpacity,
-  StatusBar,
   StyleSheet,
 } from 'react-native';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Ionicons from '@react-native-vector-icons/ionicons';
 import { useTranslation } from 'react-i18next';
-import { colors, spacing, typography } from '../../../core/theme';
+import { spacing, typography } from '../../../core/theme';
 import { MainStackParamList } from '../../../app/navigation/types';
 import { StateView } from '../../../shared/components/StateView';
 import { AppText } from '../../../shared/components/AppText';
 import { useRTL } from '../../../shared/hooks/useRTL';
+import { useTheme } from '../../../shared/hooks/useTheme';
 import { useMovieDetails } from '../hooks/useMovieDetails';
+import { useFavoriteToggle } from '../../favorites/hooks/useFavoriteToggle';
 import { MovieImageCarousel } from '../components/MovieImageCarousel';
 import { MovieMetaRow } from '../components/MovieMetaRow';
 import { CastSection } from '../components/CastSection';
+
 type DetailsRouteProp = RouteProp<MainStackParamList, 'MovieDetails'>;
 
 export const MovieDetailsScreen: React.FC = () => {
@@ -27,16 +30,18 @@ export const MovieDetailsScreen: React.FC = () => {
   const route = useRoute<DetailsRouteProp>();
   const insets = useSafeAreaInsets();
   const { textAlign, flexDirection } = useRTL();
+  const { colors } = useTheme();
 
   const { movie, images, cast, isLoading, error, retry } = useMovieDetails(
     route.params.movieId,
   );
+  const { isFavorite, toggleFavoriteFromDetails } = useFavoriteToggle();
+  const favorited = isFavorite(route.params.movieId);
   const [expanded, setExpanded] = useState(false);
 
   if (isLoading) {
     return (
-      <View style={styles.centered}>
-        <StatusBar barStyle="light-content" />
+      <View style={[styles.centered, { backgroundColor: colors.background }]}>
         <ActivityIndicator size="large" color={colors.primary} />
       </View>
     );
@@ -44,8 +49,7 @@ export const MovieDetailsScreen: React.FC = () => {
 
   if (error || !movie) {
     return (
-      <View style={styles.container}>
-        <StatusBar barStyle="light-content" />
+      <View style={[styles.container, { backgroundColor: colors.background }]}>
         <StateView
           icon="cloud-offline-outline"
           title={t('details.errorTitle')}
@@ -62,8 +66,7 @@ export const MovieDetailsScreen: React.FC = () => {
   const shouldShowToggle = description.length > 160;
 
   return (
-    <View style={styles.container}>
-      <StatusBar barStyle="light-content" />
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: insets.bottom + spacing.xl }}
@@ -74,9 +77,23 @@ export const MovieDetailsScreen: React.FC = () => {
         />
 
         <View style={styles.body}>
-          <AppText variant="title" style={[styles.title, { textAlign }]}>
-            {movie.title}
-          </AppText>
+          <View style={[styles.titleRow, { flexDirection }]}>
+            <AppText variant="title" style={[styles.title, { textAlign }]}>
+              {movie.title}
+            </AppText>
+            <TouchableOpacity
+              onPress={() => toggleFavoriteFromDetails(movie, images, cast)}
+              style={styles.bookmarkBtn}
+              hitSlop={8}
+              activeOpacity={0.8}
+            >
+              <Ionicons
+                name={favorited ? 'bookmark' : 'bookmark-outline'}
+                size={26}
+                color={favorited ? colors.primary : colors.textPrimary}
+              />
+            </TouchableOpacity>
+          </View>
 
           <MovieMetaRow
             rating={movie.vote_average}
@@ -97,11 +114,13 @@ export const MovieDetailsScreen: React.FC = () => {
               {genreNames}
             </AppText>
           ) : null}
+
           <CastSection cast={cast} />
+
           <View style={styles.descriptionBlock}>
             <AppText
               variant="body"
-              color={colors.textPrimary}
+              color={colors.textSecondary}
               numberOfLines={expanded ? undefined : 4}
               style={[styles.description, { textAlign }]}
             >
@@ -133,11 +152,9 @@ export const MovieDetailsScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.background,
   },
   centered: {
     flex: 1,
-    backgroundColor: colors.background,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -146,14 +163,21 @@ const styles = StyleSheet.create({
     paddingTop: spacing.md,
     gap: spacing.md,
   },
+  titleRow: {
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+  },
   title: {
-    color: colors.textPrimary,
+    flex: 1,
+  },
+  bookmarkBtn: {
+    paddingTop: 4,
   },
   genres: {
     lineHeight: 20,
   },
   genreLabel: {
-    color: colors.textPrimary,
     fontWeight: typography.weights.semiBold,
   },
   descriptionBlock: {
@@ -161,7 +185,6 @@ const styles = StyleSheet.create({
   },
   description: {
     lineHeight: 22,
-    color: colors.textSecondary,
   },
   toggleRow: {
     alignItems: 'center',

@@ -144,6 +144,9 @@ const styles = StyleSheet.create({
 
   scrollContent: {
     flexGrow: 1,
+    width: '100%',
+    maxWidth: 500,
+    alignSelf: 'center',
     paddingHorizontal: spacing.lg,
     paddingBottom: spacing.xl,
   },

@@ -70,7 +70,6 @@ export const SignUpScreen: React.FC = () => {
         >
           <AuthHeader
             languageLabel={t('common.switchLang')}
-            onBackPress={() => navigation.goBack()}
             onToggleLanguage={toggleLanguage}
           />
 
@@ -180,6 +179,9 @@ const styles = StyleSheet.create({
 
   content: {
     flexGrow: 1,
+    width: '100%',
+    maxWidth: 500,
+    alignSelf: 'center',
     paddingHorizontal: spacing.lg,
     paddingBottom: spacing.xl,
   },

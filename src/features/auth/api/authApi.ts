@@ -15,10 +15,11 @@ import {
   createUserWithEmailAndPassword,
   updateProfile,
 } from '@react-native-firebase/auth';
+import { ENV } from '../../../core/config/env';
+
 export const configureGoogleSignIn = () => {
   GoogleSignin.configure({
-    webClientId:
-      '47655974095-ro331t5d2igrp8qrk4fhnntin9sl2u8r.apps.googleusercontent.com',
+    webClientId: ENV.GOOGLE_WEB_CLIENT_ID,
   });
 };
 
@@ -83,6 +84,7 @@ export const authApi = {
       user: {
         uid: string;
         email: string | null;
+        displayName: string | null;
       } | null,
     ) => void,
   ) => {
@@ -92,6 +94,7 @@ export const authApi = {
           ? {
               uid: user.uid,
               email: user.email,
+              displayName: user.displayName,
             }
           : null,
       );

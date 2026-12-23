@@ -9,9 +9,11 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { colors, radii, spacing, typography } from '../../../core/theme';
+import { radii, spacing, typography } from '../../../core/theme';
 import { AppText } from '../../../shared/components/AppText';
 import { useRTL } from '../../../shared/hooks/useRTL';
+import { useTheme } from '../../../shared/hooks/useTheme';
+import { useLocalizedNumber } from '../../../shared/hooks/useLocalizedNumber';
 import { Genre, MovieFilters, MovieSortOption } from '../types/movie.types';
 import { DEFAULT_FILTERS } from '../hooks/useSearchMovies';
 
@@ -25,12 +27,12 @@ interface SortFilterModalProps {
 
 const REGIONS = [
   { code: null, labelKey: 'search.allRegions' },
-  { code: 'US', label: 'US' },
-  { code: 'GB', label: 'UK' },
-  { code: 'KR', label: 'South Korea' },
-  { code: 'JP', label: 'Japan' },
-  { code: 'EG', label: 'Egypt' },
-  { code: 'FR', label: 'France' },
+  { code: 'US', labelKey: 'search.regionNames.US' },
+  { code: 'GB', labelKey: 'search.regionNames.GB' },
+  { code: 'KR', labelKey: 'search.regionNames.KR' },
+  { code: 'JP', labelKey: 'search.regionNames.JP' },
+  { code: 'EG', labelKey: 'search.regionNames.EG' },
+  { code: 'FR', labelKey: 'search.regionNames.FR' },
 ];
 
 const YEARS: (number | null)[] = [
@@ -54,21 +56,29 @@ const FilterChip: React.FC<{
   label: string;
   selected: boolean;
   onPress: () => void;
-}> = ({ label, selected, onPress }) => (
-  <TouchableOpacity
-    activeOpacity={0.8}
-    onPress={onPress}
-    style={[styles.chip, selected && styles.chipSelected]}
-  >
-    <AppText
-      variant="caption"
-      color={selected ? colors.textPrimary : colors.primary}
-      style={styles.chipText}
+}> = ({ label, selected, onPress }) => {
+  const { colors } = useTheme();
+
+  return (
+    <TouchableOpacity
+      activeOpacity={0.8}
+      onPress={onPress}
+      style={[
+        styles.chip,
+        { borderColor: colors.primary },
+        selected && { backgroundColor: colors.primary },
+      ]}
     >
-      {label}
-    </AppText>
-  </TouchableOpacity>
-);
+      <AppText
+        variant="caption"
+        color={selected ? '#FFFFFF' : colors.primary}
+        style={styles.chipText}
+      >
+        {label}
+      </AppText>
+    </TouchableOpacity>
+  );
+};
 
 export const SortFilterModal: React.FC<SortFilterModalProps> = ({
   visible,
@@ -80,6 +90,8 @@ export const SortFilterModal: React.FC<SortFilterModalProps> = ({
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { flexDirection, textAlign } = useRTL();
+  const { colors } = useTheme();
+  const { format } = useLocalizedNumber();
   const [draft, setDraft] = useState<MovieFilters>(initialFilters);
 
   useEffect(() => {
@@ -111,16 +123,19 @@ export const SortFilterModal: React.FC<SortFilterModalProps> = ({
       <View
         style={[
           styles.sheet,
-          { paddingBottom: Math.max(insets.bottom, spacing.md) + spacing.sm },
+          {
+            backgroundColor: colors.surface,
+            paddingBottom: Math.max(insets.bottom, spacing.md) + spacing.sm,
+          },
         ]}
       >
-        <View style={styles.handle} />
+        <View style={[styles.handle, { backgroundColor: colors.border }]} />
 
         <AppText variant="label" color={colors.primary} style={styles.header}>
           {t('search.sortAndFilter')}
         </AppText>
 
-        <View style={styles.divider} />
+        <View style={[styles.divider, { backgroundColor: colors.divider }]} />
 
         <ScrollView
           showsVerticalScrollIndicator={false}
@@ -141,7 +156,7 @@ export const SortFilterModal: React.FC<SortFilterModalProps> = ({
               {REGIONS.map(item => (
                 <FilterChip
                   key={item.code ?? 'all'}
-                  label={item.labelKey ? t(item.labelKey) : item.label!}
+                  label={t(item.labelKey)}
                   selected={draft.region === item.code}
                   onPress={() =>
                     setDraft(prev => ({ ...prev, region: item.code }))
@@ -201,7 +216,11 @@ export const SortFilterModal: React.FC<SortFilterModalProps> = ({
               {YEARS.map(year => (
                 <FilterChip
                   key={year ?? 'all'}
-                  label={year ? String(year) : t('search.allPeriods')}
+                  label={
+                    year
+                      ? format(year, { useGrouping: false })
+                      : t('search.allPeriods')
+                  }
                   selected={draft.year === year}
                   onPress={() => setDraft(prev => ({ ...prev, year }))}
                 />
@@ -235,13 +254,13 @@ export const SortFilterModal: React.FC<SortFilterModalProps> = ({
           </View>
         </ScrollView>
 
-        <View style={styles.divider} />
+        <View style={[styles.divider, { backgroundColor: colors.divider }]} />
 
         <View style={[styles.footer, { flexDirection }]}>
           <TouchableOpacity
             activeOpacity={0.8}
             onPress={handleReset}
-            style={[styles.footerButton, styles.resetButton]}
+            style={[styles.footerButton, { backgroundColor: colors.border }]}
           >
             <AppText variant="label" style={styles.footerText}>
               {t('search.reset')}
@@ -251,9 +270,9 @@ export const SortFilterModal: React.FC<SortFilterModalProps> = ({
           <TouchableOpacity
             activeOpacity={0.85}
             onPress={handleApply}
-            style={[styles.footerButton, styles.applyButton]}
+            style={[styles.footerButton, { backgroundColor: colors.primary }]}
           >
-            <AppText variant="label" style={styles.footerText}>
+            <AppText variant="label" color="#FFFFFF" style={styles.footerText}>
               {t('search.apply')}
             </AppText>
           </TouchableOpacity>
@@ -269,7 +288,6 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.6)',
   },
   sheet: {
-    backgroundColor: colors.surface,
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     paddingTop: spacing.sm + 4,
@@ -279,7 +297,6 @@ const styles = StyleSheet.create({
     width: 40,
     height: 4,
     borderRadius: radii.full,
-    backgroundColor: colors.border,
     alignSelf: 'center',
     marginBottom: spacing.md,
   },
@@ -291,7 +308,6 @@ const styles = StyleSheet.create({
   },
   divider: {
     height: 1,
-    backgroundColor: colors.divider,
     marginHorizontal: spacing.md,
   },
   scrollContent: {
@@ -305,7 +321,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     fontSize: 16,
     fontWeight: typography.weights.bold,
-    color: colors.textPrimary,
   },
   chipsRow: {
     paddingHorizontal: spacing.md,
@@ -316,11 +331,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     borderRadius: radii.full,
     borderWidth: 1.5,
-    borderColor: colors.primary,
     backgroundColor: 'transparent',
-  },
-  chipSelected: {
-    backgroundColor: colors.primary,
   },
   chipText: {
     fontWeight: typography.weights.semiBold,
@@ -337,14 +348,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  resetButton: {
-    backgroundColor: colors.border,
-  },
-  applyButton: {
-    backgroundColor: colors.primary,
-  },
   footerText: {
-    color: colors.textPrimary,
     fontWeight: typography.weights.bold,
   },
 });

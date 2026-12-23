@@ -2,20 +2,29 @@ import { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CastMember, MovieDetails } from '../types/movie.types';
 import { moviesApi } from '../api/moviesApi';
+import { useFavoritesStore } from '../../favorites/store/useFavoritesStore';
 
 const MAX_CAROUSEL_IMAGES = 10;
 const MAX_CAST_MEMBERS = 15;
 
 export const useMovieDetails = (movieId: number) => {
   const { i18n } = useTranslation();
-  const [movie, setMovie] = useState<MovieDetails | null>(null);
-  const [images, setImages] = useState<string[]>([]);
-  const [cast, setCast] = useState<CastMember[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const cachedFavorite = useFavoritesStore(s => s.favorites[movieId]);
+  const updateCachedFavorite = useFavoritesStore(s => s.updateCachedFavorite);
+
+  const [movie, setMovie] = useState<MovieDetails | null>(
+    cachedFavorite ?? null,
+  );
+  const [images, setImages] = useState<string[]>(cachedFavorite?.images ?? []);
+  const [cast, setCast] = useState<CastMember[]>(cachedFavorite?.cast ?? []);
+  const [isLoading, setIsLoading] = useState(!cachedFavorite);
   const [error, setError] = useState<string | null>(null);
 
   const loadDetails = useCallback(async () => {
-    setIsLoading(true);
+    const localSnapshot = useFavoritesStore.getState().favorites[movieId];
+    if (!localSnapshot) {
+      setIsLoading(true);
+    }
     setError(null);
 
     try {
@@ -40,16 +49,33 @@ export const useMovieDetails = (movieId: number) => {
         0,
         MAX_CAROUSEL_IMAGES,
       );
+      const castList = (creditsData?.cast ?? []).slice(0, MAX_CAST_MEMBERS);
 
       setMovie(detailsData);
       setImages(uniquePaths);
-      setCast((creditsData?.cast ?? []).slice(0, MAX_CAST_MEMBERS));
+      setCast(castList);
+
+      if (localSnapshot) {
+        updateCachedFavorite({
+          ...detailsData,
+          images: uniquePaths,
+          cast: castList,
+          addedAt: localSnapshot.addedAt,
+        });
+      }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unknown error');
+      if (localSnapshot) {
+        setMovie(localSnapshot);
+        setImages(localSnapshot.images);
+        setCast(localSnapshot.cast);
+        setError(null);
+      } else {
+        setError(err instanceof Error ? err.message : 'Unknown error');
+      }
     } finally {
       setIsLoading(false);
     }
-  }, [movieId, i18n.language]);
+  }, [movieId, i18n.language, updateCachedFavorite]);
 
   useEffect(() => {
     loadDetails();

@@ -1,7 +1,8 @@
 import React from 'react';
 import { Text, TextProps } from 'react-native';
-import { colors, typography } from '../../core/theme';
+import { typography } from '../../core/theme';
 import { useResponsive } from '../hooks/useResponsive';
+import { useTheme } from '../hooks/useTheme';
 
 interface AppTextProps extends TextProps {
   variant?: 'title' | 'body' | 'label' | 'caption';
@@ -10,11 +11,12 @@ interface AppTextProps extends TextProps {
 
 export const AppText: React.FC<AppTextProps> = ({
   variant = 'body',
-  color = colors.textPrimary,
+  color,
   style,
   ...rest
 }) => {
   const { moderateScale } = useResponsive();
+  const { colors } = useTheme();
 
   const variantStyle = {
     title: {
@@ -36,5 +38,10 @@ export const AppText: React.FC<AppTextProps> = ({
     },
   }[variant];
 
-  return <Text style={[variantStyle, { color }, style]} {...rest} />;
+  return (
+    <Text
+      style={[variantStyle, { color: color ?? colors.textPrimary }, style]}
+      {...rest}
+    />
+  );
 };
