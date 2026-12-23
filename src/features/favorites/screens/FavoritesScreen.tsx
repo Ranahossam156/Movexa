@@ -1,11 +1,5 @@
 import React, { useMemo, useCallback } from 'react';
-import {
-  View,
-  FlatList,
-  TouchableOpacity,
-  RefreshControl,
-  StyleSheet,
-} from 'react-native';
+import { View, FlatList, RefreshControl, StyleSheet } from 'react-native';
 import {
   useNavigation,
   CompositeNavigationProp,
@@ -40,7 +34,6 @@ export const FavoritesScreen: React.FC = () => {
   const navigation = useNavigation<NavigationProp>();
   const insets = useSafeAreaInsets();
   const { flexDirection } = useRTL();
-  const { width } = useResponsive();
   const { colors } = useTheme();
 
   const favoritesMap = useFavoritesStore(s => s.favorites);
@@ -167,12 +160,6 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 22,
     fontWeight: typography.weights.bold,
-  },
-  searchBtn: {
-    width: 40,
-    height: 40,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   offlineBanner: {
     alignItems: 'center',

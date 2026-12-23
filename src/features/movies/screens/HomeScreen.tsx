@@ -20,7 +20,6 @@ import {
   MainTabParamList,
 } from '../../../app/navigation/types';
 import { changeAppLanguage } from '../../../core/i18n';
-import { useAuthStore } from '../../auth/store/useAuthStore';
 import { useMoviesStore } from '../store/useMoviesStore';
 import { Movie } from '../types/movie.types';
 import { HeroBanner } from '../components/HeroBanner';
@@ -40,8 +39,8 @@ export const HomeScreen: React.FC = () => {
   const { t, i18n } = useTranslation();
   const navigation = useNavigation<NavigationProp>();
   const { textAlign, flexDirection } = useRTL();
-  const { width } = useResponsive();
   const { colors } = useTheme();
+  const { gridColumns, getCardWidth } = useResponsive();
 
   const {
     movies,
@@ -59,7 +58,6 @@ export const HomeScreen: React.FC = () => {
     fetchMovies(i18n.language);
   }, [fetchMovies, i18n.language]);
 
-  const { gridColumns, getCardWidth } = useResponsive();
   const cardWidth = useMemo(() => getCardWidth(spacing.md), [getCardWidth]);
   const handleOpenDetails = useCallback(
     (movieId: number) => {
@@ -67,10 +65,6 @@ export const HomeScreen: React.FC = () => {
     },
     [navigation],
   );
-
-  const handleOpenSearch = useCallback(() => {
-    navigation.navigate('Search');
-  }, [navigation]);
 
   const handleToggleLanguage = useCallback(async () => {
     const nextLang = i18n.language === 'ar' ? 'en' : 'ar';
@@ -105,14 +99,7 @@ export const HomeScreen: React.FC = () => {
         </View>
       </View>
     );
-  }, [
-    featuredMovie,
-    handleOpenDetails,
-    handleOpenSearch,
-    handleToggleLanguage,
-    textAlign,
-    t,
-  ]);
+  }, [featuredMovie, handleOpenDetails, handleToggleLanguage, textAlign, t]);
 
   const renderItem = useCallback(
     ({ item }: { item: Movie }) => (

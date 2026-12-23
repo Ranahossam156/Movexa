@@ -1,10 +1,11 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import { colors, spacing } from '../../core/theme';
+import { spacing } from '../../core/theme';
 import { AppText } from './AppText';
 import { CustomButton } from './CustomButton';
 import { useResponsive } from '../hooks/useResponsive';
+import { useTheme } from '../hooks/useTheme';
 
 interface StateViewProps {
   icon: React.ComponentProps<typeof Ionicons>['name'];
@@ -22,6 +23,7 @@ export const StateView: React.FC<StateViewProps> = ({
   onActionPress,
 }) => {
   const { moderateScale } = useResponsive();
+  const { colors } = useTheme();
 
   return (
     <View style={styles.container}>

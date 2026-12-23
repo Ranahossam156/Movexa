@@ -3,7 +3,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { MainTabParamList } from './types';
 import { BottomTabBar } from './BottomTabBar';
 import { HomeScreen } from '../../features/movies/screens/HomeScreen';
-import { SearchScreen } from '../../features/movies/screens/SearchScreen';
+import { SearchScreen } from '../../features/search/screens/SearchScreen';
 import { FavoritesScreen } from '../../features/favorites/screens/FavoritesScreen';
 import { ProfileScreen } from '../../features/profile/screens/ProfileScreen';
 

@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { View, Image, TouchableOpacity, StyleSheet } from 'react-native';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import { colors, radii, spacing, typography } from '../../../core/theme';
+import { radii, spacing, typography } from '../../../core/theme';
 import { AppText } from '../../../shared/components/AppText';
 import { getPosterUrl } from '../../../core/config/env';
 import { useRTL } from '../../../shared/hooks/useRTL';
-import { Movie } from '../types/movie.types';
+import { useTheme } from '../../../shared/hooks/useTheme';
+import { Movie } from '../../movies/types/movie.types';
 
 interface TopSearchRowProps {
   movie: Movie;
@@ -15,6 +16,7 @@ interface TopSearchRowProps {
 export const TopSearchRow: React.FC<TopSearchRowProps> = React.memo(
   ({ movie, onPress }) => {
     const { flexDirection, textAlign } = useRTL();
+    const { colors } = useTheme();
     const [failed, setFailed] = useState(false);
 
     const thumbUrl = getPosterUrl(
@@ -28,7 +30,9 @@ export const TopSearchRow: React.FC<TopSearchRowProps> = React.memo(
         onPress={() => onPress(movie.id)}
         style={[styles.row, { flexDirection }]}
       >
-        <View style={styles.thumbWrapper}>
+        <View
+          style={[styles.thumbWrapper, { backgroundColor: colors.surface }]}
+        >
           {thumbUrl && !failed ? (
             <Image
               source={{ uri: thumbUrl }}
@@ -43,8 +47,13 @@ export const TopSearchRow: React.FC<TopSearchRowProps> = React.memo(
               color={colors.textSecondary}
             />
           )}
-          <View style={styles.playOverlay}>
-            <Ionicons name="play-circle" size={28} color={colors.textPrimary} />
+          <View
+            style={[
+              styles.playOverlay,
+              { backgroundColor: colors.mediaOverlay },
+            ]}
+          >
+            <Ionicons name="play-circle" size={28} color={colors.onPrimary} />
           </View>
         </View>
 
@@ -71,7 +80,6 @@ const styles = StyleSheet.create({
     height: 92,
     borderRadius: radii.md - 4,
     overflow: 'hidden',
-    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -81,13 +89,11 @@ const styles = StyleSheet.create({
   },
   playOverlay: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: 'rgba(0, 0, 0, 0.25)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   title: {
     flex: 1,
-    color: colors.textPrimary,
     fontWeight: typography.weights.bold,
   },
 });

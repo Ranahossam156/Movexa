@@ -4,6 +4,8 @@ export const darkColors = {
   surfaceFocused: 'rgba(226, 18, 33, 0.08)',
   primary: '#E21221',
   primaryDisabled: '#C1242F',
+  onPrimary: '#FFFFFF',
+  danger: '#EF4444',
   textPrimary: '#FFFFFF',
   textSecondary: '#9E9E9E',
   border: '#35383F',
@@ -11,6 +13,7 @@ export const darkColors = {
   divider: '#35383F',
   formIcons: '#A0A1A3',
   overlay: 'rgba(25, 26, 31, 0.72)',
+  mediaOverlay: 'rgba(0, 0, 0, 0.25)',
 } as const;
 
 export const lightColors = {
@@ -19,6 +22,8 @@ export const lightColors = {
   surfaceFocused: 'rgba(226, 18, 33, 0.08)',
   primary: '#E21221',
   primaryDisabled: '#E8858C',
+  onPrimary: '#FFFFFF',
+  danger: '#DC2626',
   textPrimary: '#191A1F',
   textSecondary: '#616161',
   border: '#E0E0E0',
@@ -26,6 +31,7 @@ export const lightColors = {
   divider: '#E5E7EB',
   formIcons: '#6B7280',
   overlay: 'rgba(255, 255, 255, 0.88)',
+  mediaOverlay: 'rgba(0, 0, 0, 0.25)',
 } as const;
 
 export type ThemeMode = 'dark' | 'light';

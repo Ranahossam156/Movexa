@@ -1,8 +1,9 @@
 import React from 'react';
 import { View, TouchableOpacity, StyleSheet } from 'react-native';
-import { colors, typography } from '../../../core/theme';
+import { typography } from '../../../core/theme';
 import { AppText } from '../../../shared/components/AppText';
 import { useRTL } from '../../../shared/hooks/useRTL';
+import { useTheme } from '../../../shared/hooks/useTheme';
 
 interface AuthFooterLinkProps {
   promptText: string;
@@ -16,6 +17,7 @@ export const AuthFooterLink: React.FC<AuthFooterLinkProps> = ({
   onActionPress,
 }) => {
   const { flexDirection } = useRTL();
+  const { colors } = useTheme();
 
   return (
     <View style={[styles.row, { flexDirection }]}>
@@ -42,5 +44,7 @@ const styles = StyleSheet.create({
     gap: 6,
     marginTop: 'auto',
   },
-  actionText: { fontWeight: typography.weights.bold },
+  actionText: {
+    fontWeight: typography.weights.bold,
+  },
 });

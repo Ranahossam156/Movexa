@@ -6,8 +6,9 @@ import {
   ViewStyle,
 } from 'react-native';
 import { AppText } from './AppText';
-import { colors, radii } from '../../core/theme';
+import { radii, typography } from '../../core/theme';
 import { useResponsive } from '../hooks/useResponsive';
+import { useTheme } from '../hooks/useTheme';
 
 interface ButtonProps {
   title: string;
@@ -25,6 +26,7 @@ export const CustomButton: React.FC<ButtonProps> = ({
   style,
 }) => {
   const { moderateScale } = useResponsive();
+  const { colors } = useTheme();
   const isInactive = disabled || loading;
 
   return (
@@ -37,14 +39,15 @@ export const CustomButton: React.FC<ButtonProps> = ({
         {
           height: moderateScale(56),
           backgroundColor: disabled ? colors.primaryDisabled : colors.primary,
+          shadowColor: colors.primary,
         },
         style,
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={colors.textPrimary} />
+        <ActivityIndicator color={colors.onPrimary} />
       ) : (
-        <AppText variant="label" style={styles.text}>
+        <AppText variant="label" color={colors.onPrimary} style={styles.text}>
           {title}
         </AppText>
       )}
@@ -57,11 +60,12 @@ const styles = StyleSheet.create({
     borderRadius: radii.full,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: colors.primary,
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.25,
     shadowRadius: 12,
     elevation: 6,
   },
-  text: { fontWeight: '700' },
+  text: {
+    fontWeight: typography.weights.bold,
+  },
 });
