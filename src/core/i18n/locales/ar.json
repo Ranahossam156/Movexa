@@ -1,0 +1,118 @@
+{
+  "auth": {
+    "title": "تسجيل الدخول إلى حسابك",
+    "emailPlaceholder": "البريد الإلكتروني",
+    "passwordPlaceholder": "كلمة المرور",
+    "rememberMe": "تذكرني",
+    "signIn": "تسجيل الدخول",
+    "forgotPassword": "هل نسيت كلمة المرور؟",
+    "orContinueWith": "أو المتابعة عبر",
+    "noAccount": "ليس لديك حساب؟",
+    "signUp": "إنشاء حساب",
+    "continueWithGoogle": "المتابعة باستخدام جوجل",
+    "signUpTitle": "إنشاء حساب جديد",
+    "namePlaceholder": "الاسم الكامل",
+    "confirmPasswordPlaceholder": "تأكيد كلمة المرور",
+    "createAccount": "إنشاء حساب",
+    "haveAccount": "لديك حساب بالفعل؟",
+    "errors": {
+      "emailRequired": "البريد الإلكتروني مطلوب",
+      "emailInvalid": "أدخل بريدًا إلكترونيًا صحيحًا",
+      "passwordMin": "كلمة المرور يجب أن تكون 6 أحرف على الأقل",
+      "passwordRequired": "كلمة المرور مطلوبة",
+      "invalidCredentials": "البريد الإلكتروني أو كلمة المرور غير صحيحة",
+      "userDisabled": "تم تعطيل هذا الحساب",
+      "networkError": "يرجى التحقق من اتصال الإنترنت",
+      "tooManyRequests": "محاولات كثيرة جدًا. حاول مرة أخرى لاحقًا",
+      "accountExists": "يوجد حساب مسجل مسبقًا باستخدام طريقة تسجيل دخول مختلفة",
+      "unknown": "فشلت عملية تسجيل الدخول. حاول مرة أخرى",
+      "nameMin": "يجب أن يحتوي الاسم على حرفين على الأقل",
+      "confirmPasswordRequired": "يرجى تأكيد كلمة المرور",
+      "passwordMismatch": "كلمتا المرور غير متطابقتين",
+      "emailAlreadyUsed": "هذا البريد الإلكتروني مسجل بالفعل",
+      "weakPassword": "يرجى اختيار كلمة مرور أقوى",
+      "signUpDisabled": "إنشاء الحسابات غير متاح حاليًا"
+    }
+  },
+  "home": {
+    "popularMovies": "الأفلام الشائعة",
+    "viewDetails": "التفاصيل",
+    "noMoviesTitle": "لا توجد أفلام",
+    "noMoviesSubtitle": "اسحب للأسفل للتحديث والمحاولة مرة أخرى.",
+    "errorTitle": "حدث خطأ ما",
+    "errorSubtitle": "تعذر تحميل الأفلام حاليًا. يرجى المحاولة مرة أخرى.",
+    "retry": "إعادة المحاولة",
+    "logout": "تسجيل الخروج",
+    "loadingMoreError": "فشل تحميل المزيد من الأفلام. اضغط للمحاولة."
+  },
+  "details": {
+    "genre": "التصنيف",
+    "releaseDate": "تاريخ الإصدار",
+    "noDescription": "لا يوجد وصف متاح لهذا الفيلم.",
+    "viewMore": "عرض المزيد",
+    "viewLess": "عرض أقل",
+    "minutes": "{{count}} د",
+    "errorTitle": "تعذر تحميل الفيلم",
+    "errorSubtitle": "يرجى التحقق من اتصالك والمحاولة مرة أخرى.",
+    "retry": "إعادة المحاولة",
+    "cast": "طاقم العمل"
+  },
+  "search": {
+    "placeholder": "بحث",
+    "topSearches": "الأكثر بحثًا",
+    "sortAndFilter": "الترتيب والتصفية",
+    "regions": "المناطق",
+    "allRegions": "جميع المناطق",
+    "regionNames": {
+      "US": "الولايات المتحدة",
+      "GB": "المملكة المتحدة",
+      "KR": "كوريا الجنوبية",
+      "JP": "اليابان",
+      "EG": "مصر",
+      "FR": "فرنسا"
+    },
+    "genre": "التصنيف",
+    "allGenres": "الكل",
+    "timePeriods": "الفترة الزمنية",
+    "allPeriods": "كل السنوات",
+    "sort": "الترتيب",
+    "popularity": "الأكثر شهرة",
+    "latestRelease": "الأحدث إصدارًا",
+    "topRated": "الأعلى تقييمًا",
+    "reset": "إعادة تعيين",
+    "apply": "تطبيق",
+    "emptyTitle": "لا توجد نتائج",
+    "emptySubtitle": "عذرًا، لم نجد نتائج مطابقة. جرّب كلمة بحث أخرى أو عدّل خيارات التصفية.",
+    "errorTitle": "حدث خطأ ما",
+    "errorSubtitle": "تعذر تحميل النتائج حاليًا. يرجى المحاولة مرة أخرى.",
+    "retry": "إعادة المحاولة"
+  },
+  "tabs": {
+    "home": "الرئيسية",
+    "search": "بحث",
+    "favorites": "قائمتي",
+    "profile": "حسابي"
+  },
+  "favorites": {
+    "title": "قائمتي",
+    "emptyTitle": "قائمتك فارغة",
+    "emptySubtitle": "الأفلام التي تضيفها إلى المفضلة ستظهر هنا حتى بدون اتصال بالإنترنت.",
+    "offlineBanner": "وضع عدم الاتصال — عرض المفضلة المحفوظة",
+    "added": "تمت الإضافة إلى قائمتي",
+    "removed": "تمت الإزالة من قائمتي"
+  },
+  "profile": {
+    "title": "حسابي",
+    "guest": "مستكشف الأفلام",
+    "settings": "الإعدادات",
+    "darkMode": "المظهر",
+    "light": "فاتح",
+    "dark": "داكن",
+    "savedMovies": "الأفلام المحفوظة",
+    "language": "اللغة",
+    "logout": "تسجيل الخروج"
+  },
+  "common": {
+    "switchLang": "English"
+  }
+}

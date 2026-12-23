@@ -1,0 +1,1318 @@
+=== FILE: package.json ===
+{
+  "name": "Movexa",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "android": "react-native run-android",
+    "ios": "react-native run-ios",
+    "ios:clear-prebuild-caches": "rm -rf $HOME/Library/Caches/ReactNative",
+    "lint": "eslint .",
+    "start": "react-native start",
+    "test": "jest"
+  },
+  "dependencies": {
+    "@react-native-async-storage/async-storage": "^3.2.1",
+    "@react-native-vector-icons/ionicons": "^14.0.2",
+    "@react-native/new-app-screen": "0.89.1",
+    "@react-navigation/native": "^7.5.4",
+    "@react-navigation/native-stack": "^7.21.3",
+    "i18next": "^27.2.15",
+    "react": "19.3.0",
+    "react-i18next": "^18.0.3",
+    "react-native": "0.89.1",
+    "react-native-safe-area-context": "^5.11.1",
+    "react-native-screens": "^4.31.0",
+    "react-native-svg": "^15.16.2",
+    "react-native-vector-icons": "^10.3.0",
+    "zod": "^3.25.76",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.25.2",
+    "@babel/plugin-transform-export-namespace-from": "^7.29.17",
+    "@babel/preset-env": "^7.25.3",
+    "@babel/runtime": "^7.25.0",
+    "@react-native-community/cli": "21.1.2",
+    "@react-native/babel-preset": "0.89.1",
+    "@react-native/community-cli-plugin": "0.89.1",
+    "@react-native/eslint-config": "0.89.1",
+    "@react-native/jest-preset": "0.89.1",
+    "@react-native/metro-config": "0.89.1",
+    "@react-native/typescript-config": "0.89.1",
+    "@types/jest": "^29.5.13",
+    "@types/react": "^19.2.0",
+    "@types/react-native-vector-icons": "^6.4.18",
+    "@types/react-test-renderer": "^19.1.0",
+    "eslint": "^8.19.0",
+    "jest": "^29.6.3",
+    "prettier": "2.8.8",
+    "react-native-svg-transformer": "^1.5.3",
+    "react-test-renderer": "19.3.0",
+    "typescript": "^6.0.3"
+  },
+  "engines": {
+    "node": ">= 22.11.0"
+  }
+}
+
+=== FILE: src/app/App.tsx ===
+import React from 'react';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { I18nextProvider } from 'react-i18next';
+import { RootNavigator } from './navigation/RootNavigator';
+import i18n from '../core/i18n';
+
+export default function App() {
+  return (
+    <SafeAreaProvider>
+      <I18nextProvider i18n={i18n}>
+        <RootNavigator />
+      </I18nextProvider>
+    </SafeAreaProvider>
+  );
+}
+
+=== FILE: src/app/navigation/RootNavigator.tsx ===
+import React, { useEffect, useState } from 'react';
+import { ActivityIndicator, View, StyleSheet } from 'react-native';
+import { NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { LoginScreen } from '../../features/auth/screens/LoginScreen';
+import { useAuthStore } from '../../features/auth/store/useAuthStore';
+import { initI18n } from '../../core/i18n';
+import { colors } from '../../core/theme';
+import { AuthStackParamList, MainStackParamList } from './types';
+
+const AuthStack = createNativeStackNavigator<AuthStackParamList>();
+const MainStack = createNativeStackNavigator<MainStackParamList>();
+
+export const RootNavigator: React.FC = () => {
+  const { isAuthenticated, isHydrated, hydrateSession } = useAuthStore();
+  const [i18nReady, setI18nReady] = useState(false);
+
+  useEffect(() => {
+    Promise.all([initI18n(), hydrateSession()]).finally(() => {
+      setI18nReady(true);
+    });
+  }, [hydrateSession]);
+
+  if (!i18nReady || !isHydrated) {
+    return (
+      <View style={styles.loader}>
+        <ActivityIndicator size="large" color={colors.primary} />
+      </View>
+    );
+  }
+
+  return (
+    <NavigationContainer>
+      {isAuthenticated ? (
+        <MainStack.Navigator screenOptions={{ headerShown: false }}>
+          <MainStack.Screen name="MoviesList" component={() => null} />
+        </MainStack.Navigator>
+      ) : (
+        <AuthStack.Navigator screenOptions={{ headerShown: false }}>
+          <AuthStack.Screen name="Login" component={LoginScreen} />
+        </AuthStack.Navigator>
+      )}
+    </NavigationContainer>
+  );
+};
+
+const styles = StyleSheet.create({
+  loader: {
+    flex: 1,
+    backgroundColor: colors.background,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});
+
+=== FILE: src/app/navigation/types.ts ===
+export type AuthStackParamList = {
+  Login: undefined;
+};
+
+export type MainStackParamList = {
+  MoviesList: undefined;
+  MovieDetails: { movieId: number };
+};
+
+=== FILE: src/assets/images/closed_eye.svg ===
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="192 192 640 640" width="640" height="640">
+<path d="M661.63 686.39C652.25 689.47 639.63 697.23 630.5 701.91C624.55 704.96 617.59 706.89 611.29 709.11C590.29 716.49 568.75 721.94 546.6 724.74C540.72 725.48 534.9 725.54 529.01 726.1C526.46 726.34 523.92 727.12 521.35 727.12C517.01 727.11 512.64 726.43 508.26 726.58C506.04 726.65 503.96 727.28 501.71 727.1C478.9 725.24 455.04 722.66 433.07 715.77C400.65 705.61 368.11 691.7 340.05 672.29C317.82 656.91 297.34 639 278.61 619.59C273.76 614.56 267.99 610.13 263.47 604.85C246.82 585.41 230.37 564.63 217.3 542.55C210.86 531.67 201.81 521.77 202.98 508.26C203.67 500.37 209.4 494.23 213.52 487.97C215.41 485.1 216.73 481.9 218.52 478.98C221.7 473.8 225.29 468.97 228.87 464.09C241.8 446.45 255.17 429.51 269.49 413.01C278.34 402.8 289 393.7 298.42 384.02C299.67 382.74 301.29 381.89 302.66 380.76C309.54 375.11 316.2 369.33 323.25 363.91C326.4 361.49 329.97 359.89 332.53 356.76C330.99 354.42 328.67 352.82 326.83 350.7C320.74 343.7 314 337.38 307.32 330.94C294.93 318.97 283.06 306.57 270.89 294.41C263.34 286.87 250.7 276.54 257.64 264.65C265.79 250.7 278.94 255.58 288.35 264.81C313.2 289.17 337.69 314 362.07 338.83C377.05 354.09 392.63 368.75 407.77 383.85C446.34 422.29 484.76 460.86 523.31 499.3C537.2 513.15 550.65 527.44 564.4 541.42C576.93 554.16 589.89 566.42 602.59 578.99C623.59 599.77 644.21 620.92 665.42 641.48C675.08 650.84 684.04 660.88 693.55 670.38C713.03 689.85 732.84 709.02 752.38 728.45C761.32 737.35 777.6 753.48 761.45 764.71C746.91 774.81 737.78 760.01 728.34 751.56C712.09 737 697.44 720.73 681.84 705.47C675.31 699.08 669.55 691.16 661.63 686.39ZM716.8 646.18C690.51 619.85 664.23 593.51 637.94 567.17C638.89 558.9 643.76 551.53 645.75 543.46C649.38 528.74 650.3 513.09 648.83 497.97C643.05 438.18 593.16 384.64 533.49 376.14C515.62 373.6 497.08 374 479.52 378.19C472.55 379.86 462 385.66 455.89 385.83C451.73 382.72 448.57 378.43 444.79 374.89C433.36 364.2 422.61 352.79 411.51 341.75C405.86 336.12 396.52 329.87 394.09 322.16C398.17 319.93 402.79 318.59 407.13 316.85C425.03 309.66 443.27 305.17 462.22 301.69C473.29 299.66 484.85 297.64 496.1 297.12C590.81 292.8 682.96 337.32 747.23 405.35C767.61 426.93 787.6 450.4 803.01 475.81C807.44 483.12 819.29 499.1 820.82 506.42C823.94 521.29 811.68 534.2 804.58 546.03C788.54 572.74 767.68 596.2 746.66 619.01C739.71 626.56 725.82 642.5 716.8 646.18ZM611.13 540.88C568.44 498.21 525.75 455.54 483.06 412.87C485.77 408.49 491.32 408.61 496.1 407.82C508.94 405.69 523.29 406.78 535.83 410.05C569.63 418.86 594.87 439.91 608.47 472.08C611.75 479.85 614.62 487.16 615.84 495.53C617.51 506.95 617.32 518.41 615.22 529.77C614.45 533.95 614.6 538.01 611.13 540.88ZM404.46 428.08C399.95 431.79 398.06 436.46 394.84 441.14C381.83 459.99 375.99 483.83 374.7 506.37C369.55 597.07 460.95 670.45 548.52 644.24C564.99 639.31 583.81 632.11 596.03 619.54C588.75 612.37 581.47 605.2 574.19 598.03C570.63 598.45 567.96 600.99 564.83 602.62C559.81 605.25 554.54 607.53 549.35 609.8C537.58 614.94 523.83 617.17 511.06 617.13C450.84 616.94 400.69 560.6 407.18 500.78C408.51 488.49 412.68 476.4 418.1 465.32C420.48 460.45 425.31 455.12 425.97 449.81C418.8 442.57 411.63 435.33 404.46 428.08Z" fill="currentColor" fill-rule="evenodd" stroke="currentColor" stroke-width="0.25" stroke-linejoin="round" />
+</svg>
+=== FILE: src/assets/images/lock.svg ===
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="352 351 320 320" width="320" height="320">
+<path d="M589.62 473.38C595.84 473.39 602 473.79 608.02 475.43C624.39 479.88 637.52 495.13 639.71 511.97C641.02 521.99 639.94 532.76 639.94 542.86C639.95 557.2 639.94 571.54 639.95 585.88C639.97 607.1 644.32 633.71 628.7 650.73C612.86 667.98 590.56 665.74 569.04 665.8C538.5 665.9 507.95 665.46 477.4 665.71C466.8 665.79 456.2 665.75 445.6 665.77C437.54 665.79 429.29 666.21 421.29 664.94C402.01 661.9 386.34 645.54 384.07 626.09C382.7 614.32 384.05 599.81 384.04 587.75C384.02 573.41 384.1 559.07 384.05 544.73C384.02 534.66 382.93 523.86 383.94 513.87C385.72 496.15 398.9 480.16 415.95 475.39C421.92 473.72 428.2 473.37 434.38 473.34C436.17 465.92 435.08 457.01 434.99 449.34C434.77 431.59 435.53 414.81 444.22 398.93C451.6 385.46 463.23 373.21 477.13 366.35C514.19 348.03 559.29 362.7 579.35 398.33C585.5 409.25 588.83 421.81 588.97 434.38C589.09 444.92 587.28 463.97 589.62 473.38ZM562.5 473.51C564.72 463.98 563.16 450.9 563.14 440.93C563.1 429.42 561.84 419.56 556.11 409.42C539.53 380.09 499.8 376.44 476.01 398.84C460.48 413.46 460.84 431.51 460.85 451.21C460.86 458.43 459.83 466.52 461.5 473.51C495.17 473.51 528.83 473.51 562.5 473.51ZM508.5 531.53C492.41 533.88 482.11 550.85 488.23 566.19C489.7 569.85 491.92 572.79 494.75 575.5C496.05 576.75 498.49 577.74 499.07 579.53C501.91 588.28 494.04 609.14 512.94 607.88C530.21 606.72 521.93 588.23 524.86 579.51C525.51 577.56 528.61 575.9 530.07 574.49C532.75 571.9 534.79 568.82 536 565.28C542.04 547.49 527.29 528.78 508.5 531.53Z" fill="currentColor" fill-rule="evenodd" stroke="currentColor" stroke-width="0.25" stroke-linejoin="round" />
+</svg>
+=== FILE: src/assets/images/logo.svg ===
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 990" width="1024" height="990">
+<path d="M525.22 693.96C525.69 701.47 530.98 709.72 533.79 716.75C540.33 733.13 546.98 749.47 553.77 765.75C573.33 812.58 592.11 859.72 611.45 906.64C617.35 920.97 623.05 935.4 629.14 949.65C632.85 958.32 638.11 967.73 639.77 977.02C564.55 977.08 489.33 977.15 414.1 977.21C358.49 835.88 302.88 694.54 247.27 553.2C176.75 372.48 106.24 191.76 35.73 11.04C105.78 11 175.83 10.97 245.89 10.93C249.12 16.23 250.83 22.89 253.15 28.67C257.09 38.48 261.1 48.27 265.13 58.04C280.27 94.78 295.02 131.68 310.08 168.44C357.22 283.45 403.04 399.03 450.91 513.74C468.2 555.16 485.29 596.77 501.75 638.53C506.92 651.64 512.33 664.69 517.77 677.69C519.87 682.72 521.51 690.18 525.22 693.96ZM1004.77 12.97C1004.69 335.12 1004.61 657.27 1004.53 979.42C934.23 979.42 863.93 979.42 793.62 979.42C793.42 844.12 793.21 708.83 793.01 573.53C792.81 569.16 796.36 562.85 798.15 558.62C802.03 549.44 805.27 540.01 808.74 530.67C821.63 495.92 835.31 461.47 848.09 426.69C881.7 335.17 917.87 244.59 951.51 153.08C963.06 121.65 975.37 90.49 987 59.08C990.62 49.27 994.46 39.55 998.07 29.73C1000.05 24.36 1001.54 17.61 1004.77 12.97Z" fill="#ef202e" fill-rule="evenodd" stroke="#ef202e" stroke-width="0.25" stroke-linejoin="round"/>
+<path d="M1004.77 12.97C1001.54 17.61 1000.05 24.36 998.07 29.73C994.46 39.55 990.62 49.27 987 59.08C975.37 90.49 963.06 121.65 951.51 153.08C917.87 244.59 881.7 335.17 848.09 426.69C835.31 461.47 821.63 495.92 808.74 530.67C805.27 540.01 802.03 549.44 798.15 558.62C796.36 562.85 792.81 569.16 793.01 573.53C788.79 577.72 784.21 594.89 781.8 601.22C773.43 623.2 765.32 645.29 756.89 667.25C728.89 740.28 702.11 813.79 674.12 886.84C666.29 907.28 658.82 927.86 651.03 948.32C648.34 955.4 643.89 971.73 639.77 977.02C638.11 967.73 632.85 958.32 629.14 949.65C623.05 935.4 617.35 920.97 611.45 906.64C592.11 859.72 573.33 812.58 553.77 765.75C546.98 749.47 540.33 733.13 533.79 716.75C530.98 709.72 525.69 701.47 525.22 693.96C614.68 466.16 704.15 238.37 793.61 10.57C863.52 10.52 933.42 10.48 1003.32 10.43C1004.75 11.47 1004.53 11.07 1004.77 12.97ZM35.73 11.04C106.24 191.76 176.75 372.48 247.27 553.2C246.81 694.58 246.35 835.96 245.89 977.34C175.72 977.26 105.56 977.17 35.39 977.08C35.5 655.07 35.61 333.05 35.73 11.04Z" fill="#c21121" fill-rule="evenodd" stroke="#c21121" stroke-width="0.25" stroke-linejoin="round"/>
+</svg>
+=== FILE: src/assets/images/mail.svg ===
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<path d="M254.11 128.5C268.71 126.78 284.09 128.04 298.78 128.04C326.53 128.05 354.27 128.05 382.01 128.04C467.11 128.01 552.21 128.08 637.31 128.04C664.43 128.03 691.55 128.06 718.67 128.04C738.25 128.03 758.09 127.14 777.57 129.25C803.56 132.07 828.54 140.14 851.72 152.21C894.63 174.57 932.05 217.79 947.9 263.41C954.07 281.17 957.86 299.84 959.76 318.42C961.23 332.83 959.91 348.04 959.94 362.53C959.98 386.17 959.97 409.81 959.93 433.46C959.82 494.86 959.81 556.27 959.94 617.67C959.99 637.93 959.98 658.19 959.97 678.46C959.97 690.59 960.71 702.93 958.94 714.93C951.54 764.99 929.44 810.03 891.27 844.02C866.01 866.51 834.62 883.21 801.71 890.83C778.65 896.18 755.32 895.96 731.76 895.97C707.45 895.97 683.13 895.94 658.82 895.97C561.56 896.08 464.31 895.85 367.05 895.96C341.8 895.99 316.55 895.96 291.3 895.96C271.35 895.96 251.4 896.32 231.71 892.67C164.76 880.24 105.38 832.7 79.21 769.49C70.88 749.38 65.69 727.17 63.94 705.58C63.54 700.68 64 695.54 64 690.62C64 680.02 63.98 669.42 63.97 658.82C63.93 622.35 64.14 585.88 64.03 549.41C63.9 506.7 63.95 464 63.99 421.29C64.01 399.16 64.09 377.02 63.98 354.89C63.91 340.01 63.11 324.73 64.91 310.01C72.38 248.91 107.99 190.8 161.21 158.91C168.74 154.39 176.07 149.77 184.2 146.36C191.03 143.49 197.88 140.49 204.84 137.98C220.61 132.27 237.55 130.45 254.11 128.5ZM235.44 363.22C225.52 365.65 221.62 377.47 225.9 386.12C229.28 392.96 243.44 402.15 249.81 407.16C278.24 429.56 306.24 452.36 334.51 474.89C349.76 487.04 365.5 498.68 380.47 511.13C396.5 524.46 412.88 537.4 429.21 550.37C448.29 565.54 463.05 577.89 487.51 583.79C512.15 589.74 540.08 586.48 562.31 573.92C578.51 564.76 594.37 550.95 608.6 538.98C612.34 535.83 616.51 533.19 620.3 530.08C644.79 509.92 670.08 490.75 694.47 470.44C706.55 460.37 719.13 450.75 731.51 441.11C745.81 429.98 759.69 418.19 774.01 407C777.51 404.26 780.92 401.45 784.35 398.64C791.35 392.91 799.7 388.59 799.85 378.27C800.02 367.15 788.33 360.15 778.24 363.48C773.48 365.04 769.08 369.77 765.13 372.77C754.2 381.07 743.42 389.78 732.96 398.59C713.11 415.31 692.16 430.73 672.08 447.14C646.83 467.79 621.26 488.14 595.5 508.1C572.54 525.89 551.37 549.33 521.35 553.89C487.6 559.01 468.4 539.91 444.46 521.1C398.93 485.34 353.52 449.38 308.56 412.91C292.21 399.64 275.91 386.28 259.26 373.39C252.03 367.79 245.46 360.76 235.44 363.22Z" fill="currentColor" fill-rule="evenodd" stroke="currentColor" stroke-width="0.25" stroke-linejoin="round"/>
+</svg>
+=== FILE: src/assets/images/opened_eye.svg ===
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<path d="M501.01 214.61C518.99 213.69 537.16 215.02 555.02 216.88C679.79 229.87 790.25 304.8 868.51 400.03C888.44 424.28 906.75 449.68 922.62 476.82C928.95 487.63 938.91 499.76 938.69 512.94C938.49 524.81 929.03 536.13 923.35 545.98C911.49 566.52 898.47 586.84 883.38 605.17C878.57 611.02 874.47 617.4 869.36 622.97C859.39 633.83 850.93 646.25 840.2 656.44C828.37 667.67 817.18 679.57 804.98 690.4C795.71 698.63 785.75 706.07 776.43 714.2C773.26 716.97 769.38 719.07 765.97 721.53C751.67 731.9 737.33 741.72 722 750.53C657.64 787.51 592.98 807.39 518.55 809.66C478.2 810.89 438.99 803.83 400.47 793.33C386.38 789.49 373.01 784.58 359.47 779.12C354.57 777.14 349.41 775.49 344.68 773.13C333.98 767.76 322.89 762.73 312.44 756.88C299.51 749.64 287.27 741.66 274.89 733.66C265.77 727.77 256.52 721.46 248.02 714.68C235.13 704.41 221.94 693.96 210.05 682.54C199.42 672.33 189.14 661.64 178.77 651.19C171.3 643.67 165.01 634.98 157.96 627.1C136.31 602.86 117.78 575.27 101.14 547.39C94.7 536.58 84.74 524.23 85.08 511.06C85.38 499.14 94.83 487.82 100.55 477.9C116.07 451.01 134.12 425.2 154.08 401.43C172.33 379.71 191.54 358.58 212.42 339.18C221.75 330.52 231.8 322.06 242.05 314.54C244.37 312.83 246.37 310.76 248.58 308.95C261.14 298.67 275.33 289.96 288.76 280.92C294.81 276.84 301.58 273.62 307.91 269.97C345.61 248.25 386.36 232.95 428.6 223C452.21 217.44 476.78 215.85 501.01 214.61ZM492.8 301.6C486.11 302.45 479.42 303.01 472.77 304.16C446.37 308.73 417.32 320.53 395.3 335.93C349.68 367.84 319.89 409.27 306.09 463.5C302.25 478.59 300.76 494.58 300.9 510.13C301.11 533.12 303.32 556.16 311.07 577.93C334.4 643.46 384.12 693.96 451.24 714.13C475.66 721.47 501.41 724.77 526.96 722.77C557.4 720.39 586.46 711.52 613.26 697.03C630.39 687.77 646.11 675.97 660.14 662.47C664.27 658.5 667.87 654 671.86 649.88C676.08 645.52 679.28 640.43 682.91 635.61C695.03 619.56 704.59 601.38 711.05 582.29C720.35 554.8 725.04 526.22 722.83 497.04C716.16 408.77 654.95 333.4 569.95 309C545.36 301.94 518.39 298.38 492.8 301.6ZM500.95 365.06C528.87 364.14 549.79 367.62 575.3 379.12C591.93 386.62 608.19 398.95 620.15 412.71C641.5 437.28 656.71 467.9 658.99 500.78C664.58 581.38 603.32 651.75 523.22 658.96C503.68 660.72 483.42 657.63 464.98 651.22C409.76 632.02 371.79 584.06 365.09 526.03C364.43 520.24 364.76 514.08 364.84 508.26C365.68 446.74 408.86 389.82 467.64 371.71C478.49 368.36 489.52 365.44 500.95 365.06Z" fill="currentColor" fill-rule="evenodd" stroke="currentColor" stroke-width="0.25" stroke-linejoin="round"/>
+</svg>
+=== FILE: src/core/i18n/index.ts ===
+import i18n from 'i18next';
+import { initReactI18next } from 'react-i18next';
+import { I18nManager } from 'react-native';
+import { storage, STORAGE_KEYS } from '../storage/storage';
+import en from './locales/en.json';
+import ar from './locales/ar.json';
+
+export type SupportedLanguage = 'en' | 'ar';
+
+export const initI18n = async () => {
+  if (I18nManager.isRTL) {
+    I18nManager.allowRTL(false);
+    I18nManager.forceRTL(false);
+  }
+
+  const savedLang = (await storage.getItem(
+    STORAGE_KEYS.LANGUAGE,
+  )) as SupportedLanguage | null;
+  const lng: SupportedLanguage = savedLang ?? 'en';
+
+  await i18n.use(initReactI18next).init({
+    resources: {
+      en: { translation: en },
+      ar: { translation: ar },
+    },
+    lng,
+    fallbackLng: 'en',
+    interpolation: { escapeValue: false },
+  });
+};
+
+export const changeAppLanguage = async (lang: SupportedLanguage) => {
+  await storage.setItem(STORAGE_KEYS.LANGUAGE, lang);
+  await i18n.changeLanguage(lang);
+};
+
+export default i18n;
+
+=== FILE: src/core/i18n/locales/ar.json ===
+{
+  "auth": {
+    "title": "تسجيل الدخول إلى حسابك",
+    "emailPlaceholder": "البريد الإلكتروني",
+    "passwordPlaceholder": "كلمة المرور",
+    "rememberMe": "تذكرني",
+    "signIn": "تسجيل الدخول",
+    "forgotPassword": "هل نسيت كلمة المرور؟",
+    "orContinueWith": "أو المتابعة عبر",
+    "noAccount": "ليس لديك حساب؟",
+    "signUp": "إنشاء حساب",
+    "errors": {
+      "emailRequired": "البريد الإلكتروني مطلوب",
+      "emailInvalid": "أدخل بريدًا إلكترونيًا صحيحًا",
+      "passwordMin": "كلمة المرور يجب أن تكون 6 أحرف على الأقل"
+    }
+  },
+  "common": {
+    "switchLang": "English"
+  }
+}
+
+=== FILE: src/core/i18n/locales/en.json ===
+{
+  "auth": {
+    "title": "Login to Your Account",
+    "emailPlaceholder": "Email",
+    "passwordPlaceholder": "Password",
+    "rememberMe": "Remember me",
+    "signIn": "Sign in",
+    "forgotPassword": "Forgot the password?",
+    "orContinueWith": "or continue with",
+    "noAccount": "Don't have an account?",
+    "signUp": "Sign up",
+    "errors": {
+      "emailRequired": "Email is required",
+      "emailInvalid": "Enter a valid email address",
+      "passwordMin": "Password must be at least 6 characters"
+    }
+  },
+  "common": {
+    "switchLang": "العربية"
+  }
+}
+
+=== FILE: src/core/storage/storage.ts ===
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+export const STORAGE_KEYS = {
+  AUTH_SESSION: '@movie_explorer_session',
+  LANGUAGE: '@movie_explorer_language',
+} as const;
+
+export const storage = {
+  getItem: async (key: string): Promise<string | null> => {
+    try {
+      return await AsyncStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  },
+  setItem: async (key: string, value: string): Promise<void> => {
+    try {
+      await AsyncStorage.setItem(key, value);
+    } catch {}
+  },
+  removeItem: async (key: string): Promise<void> => {
+    try {
+      await AsyncStorage.removeItem(key);
+    } catch {}
+  },
+};
+
+=== FILE: src/core/theme/colors.ts ===
+export const colors = {
+  background: '#191A1F',
+  surface: '#1F222B',
+  surfaceFocused: 'rgba(226, 18, 33, 0.08)',
+  primary: '#E21221',
+  primaryDisabled: '#C1242F',
+  textPrimary: '#FFFFFF',
+  textSecondary: '#9E9E9E',
+  border: '#35383F',
+  borderFocused: '#E21221',
+  divider: '#35383F',
+  formIcons: '#A0A1A3',
+} as const;
+
+export type Colors = typeof colors;
+
+=== FILE: src/core/theme/index.ts ===
+import { colors } from './colors';
+import { spacing, radii } from './spacing';
+import { typography } from './typography';
+
+export * from './colors';
+export * from './spacing';
+export * from './typography';
+
+export const theme = { colors, spacing, radii, typography };
+export type Theme = typeof theme;
+
+=== FILE: src/core/theme/spacing.ts ===
+export const spacing = {
+  xs: 4,
+  sm: 8,
+  md: 16,
+  lg: 24,
+  xl: 32,
+} as const;
+
+export const radii = {
+  md: 16,
+  full: 9999,
+} as const;
+
+export type Spacing = typeof spacing;
+export type Radii = typeof radii;
+
+=== FILE: src/core/theme/typography.ts ===
+export const typography = {
+  sizes: {
+    caption: 13,
+    body: 14,
+    label: 15,
+    title: 28,
+  },
+  weights: {
+    regular: '400' as const,
+    medium: '500' as const,
+    semiBold: '600' as const,
+    bold: '700' as const,
+    black: '900' as const,
+  },
+  letterSpacing: {
+    title: 0.3,
+  },
+} as const;
+
+export type Typography = typeof typography;
+
+=== FILE: src/features/auth/components/AppCheckbox.tsx ===
+import React from 'react';
+import { View, TouchableOpacity, StyleSheet } from 'react-native';
+import Ionicons from '@react-native-vector-icons/ionicons';
+import { colors, spacing, typography } from '../../../core/theme';
+import { AppText } from '../../../shared/components/AppText';
+import { useRTL } from '../../../shared/hooks/useRTL';
+
+interface AppCheckboxProps {
+  label: string;
+  checked: boolean;
+  onToggle: () => void;
+}
+
+export const AppCheckbox: React.FC<AppCheckboxProps> = ({
+  label,
+  checked,
+  onToggle,
+}) => {
+  const { flexDirection } = useRTL();
+
+  return (
+    <TouchableOpacity
+      activeOpacity={0.75}
+      style={[styles.row, { flexDirection }]}
+      onPress={onToggle}
+    >
+      <View style={[styles.checkbox, checked && styles.checkboxChecked]}>
+        {checked && (
+          <Ionicons name="checkmark" size={14} color={colors.textPrimary} />
+        )}
+      </View>
+      <AppText variant="caption" style={styles.label}>
+        {label}
+      </AppText>
+    </TouchableOpacity>
+  );
+};
+
+const styles = StyleSheet.create({
+  row: {
+    alignItems: 'flex-start',
+    justifyContent: 'flex-start',
+    gap: 10,
+    marginVertical: spacing.xs,
+  },
+  checkbox: {
+    width: 22,
+    height: 22,
+    borderRadius: 7,
+    borderWidth: 2,
+    borderColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  checkboxChecked: {
+    backgroundColor: colors.primary,
+  },
+  label: {
+    fontWeight: typography.weights.semiBold,
+  },
+});
+
+=== FILE: src/features/auth/components/AppTextInput.tsx ===
+import React, { useState } from 'react';
+import { View, TextInput, StyleSheet, TextInputProps } from 'react-native';
+import { colors, radii, spacing, typography } from '../../../core/theme';
+import { AppText } from '../../../shared/components/AppText';
+import { useRTL } from '../../../shared/hooks/useRTL';
+import { useResponsive } from '../../../shared/hooks/useResponsive';
+
+export interface AppTextInputProps extends TextInputProps {
+  error?: string;
+  renderLeftIcon?: (color: string) => React.ReactNode;
+  renderRightIcon?: (color: string) => React.ReactNode;
+}
+
+export const AppTextInput: React.FC<AppTextInputProps> = ({
+  error,
+  value,
+  onFocus,
+  onBlur,
+  renderLeftIcon,
+  renderRightIcon,
+  style,
+  ...rest
+}) => {
+  const { flexDirection, textAlign, writingDirection } = useRTL();
+  const { moderateScale } = useResponsive();
+  const [focused, setFocused] = useState(false);
+
+  const iconColor = focused
+    ? colors.primary
+    : value
+    ? colors.textPrimary
+    : colors.textSecondary;
+
+  return (
+    <View>
+      <View
+        style={[
+          styles.container,
+          { flexDirection, height: moderateScale(58) },
+          focused && styles.focused,
+          Boolean(error) && !focused && styles.errorBorder,
+        ]}
+      >
+        {renderLeftIcon && <View>{renderLeftIcon(iconColor)}</View>}
+
+        <TextInput
+          {...rest}
+          value={value}
+          placeholderTextColor={colors.textSecondary}
+          selectionColor={focused ? colors.primary : colors.textPrimary}
+          onFocus={e => {
+            setFocused(true);
+            onFocus?.(e);
+          }}
+          onBlur={e => {
+            setFocused(false);
+            onBlur?.(e);
+          }}
+          style={[
+            styles.input,
+            {
+              textAlign,
+              writingDirection,
+              fontSize: moderateScale(typography.sizes.label),
+            },
+            focused && { color: colors.primary },
+            style,
+          ]}
+        />
+
+        {renderRightIcon && <View>{renderRightIcon(iconColor)}</View>}
+      </View>
+
+      {error ? (
+        <AppText
+          variant="caption"
+          color={colors.primary}
+          style={[styles.errorText, { textAlign }]}
+        >
+          {error}
+        </AppText>
+      ) : null}
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: colors.surface,
+    borderRadius: radii.md,
+    borderWidth: 1,
+    borderColor: 'transparent',
+    paddingHorizontal: spacing.md,
+  },
+  focused: {
+    backgroundColor: colors.surfaceFocused,
+    borderColor: colors.borderFocused,
+  },
+  errorBorder: {
+    borderColor: colors.primary,
+  },
+  input: {
+    flex: 1,
+    color: colors.textPrimary,
+    fontWeight: typography.weights.medium,
+  },
+  errorText: {
+    marginTop: 6,
+    marginHorizontal: 8,
+  },
+});
+
+=== FILE: src/features/auth/components/AuthBrandHeader.tsx ===
+import React from 'react';
+import { View, StyleSheet } from 'react-native';
+import { colors, spacing, typography } from '../../../core/theme';
+import { AppText } from '../../../shared/components/AppText';
+import Logo from '../../../assets/images/logo.svg';
+interface AuthBrandHeaderProps {
+  title: string;
+}
+
+export const AuthBrandHeader: React.FC<AuthBrandHeaderProps> = ({ title }) => (
+  <>
+    <View style={styles.logoContainer}>
+      <Logo width={100} height={100} />
+    </View>
+    <AppText variant="title" style={styles.heading}>
+      {title}
+    </AppText>
+  </>
+);
+
+const styles = StyleSheet.create({
+  logoContainer: {
+    alignItems: 'center',
+    marginTop: spacing.lg,
+    marginBottom: spacing.md,
+  },
+  logoText: {
+    fontSize: 82,
+    lineHeight: 90,
+    fontWeight: typography.weights.black,
+    color: colors.primary,
+  },
+  heading: {
+    textAlign: 'center',
+    marginBottom: spacing.xl,
+  },
+});
+
+=== FILE: src/features/auth/components/AuthFooterLink.tsx ===
+import React from 'react';
+import { View, TouchableOpacity, StyleSheet } from 'react-native';
+import { colors, typography } from '../../../core/theme';
+import { AppText } from '../../../shared/components/AppText';
+import { useRTL } from '../../../shared/hooks/useRTL';
+
+interface AuthFooterLinkProps {
+  promptText: string;
+  actionText: string;
+  onActionPress?: () => void;
+}
+
+export const AuthFooterLink: React.FC<AuthFooterLinkProps> = ({
+  promptText,
+  actionText,
+  onActionPress,
+}) => {
+  const { flexDirection } = useRTL();
+
+  return (
+    <View style={[styles.row, { flexDirection }]}>
+      <AppText variant="caption" color={colors.textSecondary}>
+        {promptText}
+      </AppText>
+      <TouchableOpacity onPress={onActionPress}>
+        <AppText
+          variant="caption"
+          color={colors.primary}
+          style={styles.actionText}
+        >
+          {actionText}
+        </AppText>
+      </TouchableOpacity>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  row: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: 'auto',
+  },
+  actionText: { fontWeight: typography.weights.bold },
+});
+
+=== FILE: src/features/auth/components/AuthHeader.tsx ===
+import React from 'react';
+import { View, TouchableOpacity, StyleSheet } from 'react-native';
+import Ionicons from 'react-native-vector-icons/Ionicons';
+import { colors, radii, spacing, typography } from '../../../core/theme';
+import { AppText } from '../../../shared/components/AppText';
+import { useRTL } from '../../../shared/hooks/useRTL';
+
+interface AuthHeaderProps {
+  languageLabel: string;
+  onBackPress?: () => void;
+  onToggleLanguage: () => void;
+}
+
+export const AuthHeader: React.FC<AuthHeaderProps> = ({
+  languageLabel,
+  onBackPress,
+  onToggleLanguage,
+}) => {
+  const { isRTL, flexDirection } = useRTL();
+
+  return (
+    <View style={[styles.headerRow, { flexDirection }]}>
+      {onBackPress ? (
+        <TouchableOpacity
+          onPress={onBackPress}
+          style={styles.backButton}
+          hitSlop={12}
+        >
+          <Ionicons
+            name={isRTL ? 'arrow-forward' : 'arrow-back'}
+            size={24}
+            color={colors.textPrimary}
+          />
+        </TouchableOpacity>
+      ) : (
+        <View style={styles.backButton} />
+      )}
+
+      <TouchableOpacity onPress={onToggleLanguage} style={styles.langButton}>
+        <AppText
+          variant="caption"
+          color={colors.primary}
+          style={styles.langText}
+        >
+          {languageLabel}
+        </AppText>
+      </TouchableOpacity>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  headerRow: {
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: spacing.sm,
+  },
+  backButton: {
+    width: 40,
+    height: 40,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  langButton: {
+    paddingHorizontal: spacing.sm + 4,
+    paddingVertical: spacing.xs + 2,
+    borderRadius: radii.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  langText: { fontWeight: typography.weights.semiBold },
+});
+
+=== FILE: src/features/auth/components/LabeledDivider.tsx ===
+import React from 'react';
+import { View, StyleSheet } from 'react-native';
+import { AppText } from '../../../shared/components/AppText';
+import { colors, spacing, typography } from '../../../core/theme';
+
+interface LabeledDividerProps {
+  label: string;
+}
+
+export const LabeledDivider: React.FC<LabeledDividerProps> = ({ label }) => (
+  <View style={styles.row}>
+    <View style={styles.line} />
+    <AppText variant="caption" color={colors.textPrimary} style={styles.text}>
+      {label}
+    </AppText>
+    <View style={styles.line} />
+  </View>
+);
+
+const styles = StyleSheet.create({
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: spacing.lg,
+  },
+  line: {
+    flex: 1,
+    height: 1,
+    backgroundColor: colors.divider,
+  },
+  text: {
+    marginHorizontal: spacing.md,
+    fontWeight: typography.weights.semiBold,
+  },
+});
+
+=== FILE: src/features/auth/components/LoginForm.tsx ===
+import React from 'react';
+import { View, StyleSheet } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import { spacing } from '../../../core/theme';
+import { CustomButton } from '../../../shared/components/CustomButton';
+import { PasswordInput } from './PasswordInput';
+import type { LoginFormErrors } from '../hooks/useLoginForm';
+import MailIcon from '../../../assets/images/mail.svg';
+import { AppTextInput } from './AppTextInput';
+import { AppCheckbox } from './AppCheckbox';
+import { useResponsive } from '../../../shared/hooks/useResponsive';
+
+interface LoginFormProps {
+  email: string;
+  password: string;
+  rememberMe: boolean;
+  loading: boolean;
+  errors: LoginFormErrors;
+  isFilled: boolean;
+  onEmailChange: (text: string) => void;
+  onPasswordChange: (text: string) => void;
+  onToggleRememberMe: () => void;
+  onSubmit: () => void;
+}
+
+export const LoginForm: React.FC<LoginFormProps> = ({
+  email,
+  password,
+  rememberMe,
+  loading,
+  errors,
+  isFilled,
+  onEmailChange,
+  onPasswordChange,
+  onToggleRememberMe,
+  onSubmit,
+}) => {
+  const { t } = useTranslation();
+  const { moderateScale } = useResponsive();
+
+  return (
+    <View style={styles.form}>
+      <AppTextInput
+        value={email}
+        onChangeText={onEmailChange}
+        placeholder={t('auth.emailPlaceholder')}
+        keyboardType="email-address"
+        autoCapitalize="none"
+        autoCorrect={false}
+        error={errors.email}
+        renderLeftIcon={color => (
+          <MailIcon
+            width={moderateScale(20)}
+            height={moderateScale(20)}
+            color={color}
+          />
+        )}
+      />
+
+      <PasswordInput
+        value={password}
+        onChangeText={onPasswordChange}
+        placeholder={t('auth.passwordPlaceholder')}
+        error={errors.password}
+      />
+
+      <AppCheckbox
+        label={t('auth.rememberMe')}
+        checked={rememberMe}
+        onToggle={onToggleRememberMe}
+      />
+
+      <CustomButton
+        title={t('auth.signIn')}
+        onPress={onSubmit}
+        loading={loading}
+        disabled={!isFilled}
+      />
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  form: { gap: spacing.md + 4 },
+});
+
+=== FILE: src/features/auth/components/PasswordInput.tsx ===
+import React, { useState } from 'react';
+import { TouchableOpacity } from 'react-native';
+import LockIcon from '../../../assets/images/lock.svg';
+import EyeClosedIcon from '../../../assets/images/closed_eye.svg';
+import EyeOpenedIcon from '../../../assets/images/opened_eye.svg';
+import { AppTextInput, AppTextInputProps } from './AppTextInput';
+import { useResponsive } from '../../../shared/hooks/useResponsive';
+
+type PasswordInputProps = Omit<
+  AppTextInputProps,
+  'secureTextEntry' | 'renderLeftIcon' | 'renderRightIcon'
+>;
+
+export const PasswordInput: React.FC<PasswordInputProps> = props => {
+  const [secure, setSecure] = useState(true);
+  const { moderateScale } = useResponsive();
+  const iconSize = moderateScale(20);
+  const EyeToggleIcon = secure ? EyeClosedIcon : EyeOpenedIcon;
+
+  return (
+    <AppTextInput
+      {...props}
+      secureTextEntry={secure}
+      renderLeftIcon={color => (
+        <LockIcon width={iconSize} height={iconSize} color={color} />
+      )}
+      renderRightIcon={color => (
+        <TouchableOpacity
+          onPress={() => setSecure(prev => !prev)}
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+        >
+          <EyeToggleIcon width={iconSize} height={iconSize} color={color} />
+        </TouchableOpacity>
+      )}
+    />
+  );
+};
+
+=== FILE: src/features/auth/components/SocialAuthButtons.tsx ===
+import React from 'react';
+import { View, TouchableOpacity, StyleSheet } from 'react-native';
+import Ionicons from 'react-native-vector-icons/Ionicons';
+import FontAwesome from 'react-native-vector-icons/FontAwesome';
+import { colors, radii, spacing } from '../../../core/theme';
+
+interface SocialAuthButtonsProps {
+  onFacebookPress?: () => void;
+  onGooglePress?: () => void;
+  onApplePress?: () => void;
+}
+
+export const SocialAuthButtons: React.FC<SocialAuthButtonsProps> = ({
+  onFacebookPress,
+  onGooglePress,
+  onApplePress,
+}) => (
+  <View style={styles.row}>
+    <TouchableOpacity style={styles.button} onPress={onFacebookPress}>
+      <FontAwesome name="facebook-square" size={24} color="#1877F2" />
+    </TouchableOpacity>
+    <TouchableOpacity style={styles.button} onPress={onGooglePress}>
+      <FontAwesome name="google" size={22} color="#EA4335" />
+    </TouchableOpacity>
+    <TouchableOpacity style={styles.button} onPress={onApplePress}>
+      <Ionicons name="logo-apple" size={24} color={colors.textPrimary} />
+    </TouchableOpacity>
+  </View>
+);
+
+const styles = StyleSheet.create({
+  row: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: spacing.md,
+    marginBottom: spacing.xl,
+  },
+  button: {
+    width: 82,
+    height: 58,
+    borderRadius: radii.md,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});
+
+=== FILE: src/features/auth/hooks/useLoginForm.ts ===
+import { useState, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
+import { loginSchema } from '../validation/loginSchema';
+import { useAuthStore } from '../store/useAuthStore';
+import { changeAppLanguage } from '../../../core/i18n';
+
+export interface LoginFormErrors {
+  email?: string;
+  password?: string;
+}
+
+export const useLoginForm = () => {
+  const { t, i18n } = useTranslation();
+  const login = useAuthStore(s => s.login);
+
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [rememberMe, setRememberMe] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const [errors, setErrors] = useState<LoginFormErrors>({});
+
+  const isFilled = email.trim().length > 0 && password.length > 0;
+
+  const handleEmailChange = useCallback((text: string) => {
+    setEmail(text);
+    setErrors(prev => (prev.email ? { ...prev, email: undefined } : prev));
+  }, []);
+
+  const handlePasswordChange = useCallback((text: string) => {
+    setPassword(text);
+    setErrors(prev =>
+      prev.password ? { ...prev, password: undefined } : prev,
+    );
+  }, []);
+
+  const toggleRememberMe = useCallback(() => {
+    setRememberMe(prev => !prev);
+  }, []);
+
+  const handleSubmit = useCallback(async () => {
+    const result = loginSchema.safeParse({ email, password, rememberMe });
+    if (!result.success) {
+      const fieldErrors = result.error.flatten().fieldErrors;
+      setErrors({
+        email: fieldErrors.email?.[0] ? t(fieldErrors.email[0]) : undefined,
+        password: fieldErrors.password?.[0]
+          ? t(fieldErrors.password[0])
+          : undefined,
+      });
+      return;
+    }
+
+    setErrors({});
+    setLoading(true);
+    try {
+      await login(
+        result.data.email,
+        result.data.password,
+        result.data.rememberMe,
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, [email, password, rememberMe, login, t]);
+
+  const toggleLanguage = useCallback(async () => {
+    const nextLang = i18n.language === 'ar' ? 'en' : 'ar';
+    await changeAppLanguage(nextLang);
+  }, [i18n.language]);
+
+  return {
+    email,
+    password,
+    rememberMe,
+    loading,
+    errors,
+    isFilled,
+    handleEmailChange,
+    handlePasswordChange,
+    toggleRememberMe,
+    handleSubmit,
+    toggleLanguage,
+  };
+};
+
+=== FILE: src/features/auth/screens/LoginScreen.tsx ===
+import React from 'react';
+import {
+  ScrollView,
+  TouchableOpacity,
+  KeyboardAvoidingView,
+  Platform,
+  StyleSheet,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useTranslation } from 'react-i18next';
+import { colors, spacing } from '../../../core/theme';
+import { AppText } from '../../../shared/components/AppText';
+import { AuthHeader } from '../components/AuthHeader';
+import { AuthBrandHeader } from '../components/AuthBrandHeader';
+import { LoginForm } from '../components/LoginForm';
+// import { SocialAuthButtons } from '../components/SocialAuthButtons';
+import { AuthFooterLink } from '../components/AuthFooterLink';
+import { useLoginForm } from '../hooks/useLoginForm';
+// import { LabeledDivider } from '../components/LabeledDivider';
+
+export const LoginScreen: React.FC = () => {
+  const { t } = useTranslation();
+  const {
+    email,
+    password,
+    rememberMe,
+    loading,
+    errors,
+    isFilled,
+    handleEmailChange,
+    handlePasswordChange,
+    toggleRememberMe,
+    handleSubmit,
+    toggleLanguage,
+  } = useLoginForm();
+
+  return (
+    <SafeAreaView style={styles.safeArea}>
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      >
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          <AuthHeader
+            languageLabel={t('common.switchLang')}
+            onToggleLanguage={toggleLanguage}
+          />
+
+          <AuthBrandHeader title={t('auth.title')} />
+
+          <LoginForm
+            email={email}
+            password={password}
+            rememberMe={rememberMe}
+            loading={loading}
+            errors={errors}
+            isFilled={isFilled}
+            onEmailChange={handleEmailChange}
+            onPasswordChange={handlePasswordChange}
+            onToggleRememberMe={toggleRememberMe}
+            onSubmit={handleSubmit}
+          />
+
+          {/* <TouchableOpacity style={styles.forgotButton}>
+            <AppText variant="label" color={colors.primary}>
+              {t('auth.forgotPassword')}
+            </AppText>
+          </TouchableOpacity> */}
+
+          {/* <LabeledDivider label={t('auth.orContinueWith')} /> */}
+
+          {/* <SocialAuthButtons /> */}
+
+          {/* <AuthFooterLink
+            promptText={t('auth.noAccount')}
+            actionText={t('auth.signUp')}
+          /> */}
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
+  );
+};
+
+const styles = StyleSheet.create({
+  safeArea: { flex: 1, backgroundColor: colors.background },
+  flex: { flex: 1 },
+  scrollContent: {
+    flexGrow: 1,
+    paddingHorizontal: spacing.lg,
+    paddingBottom: spacing.xl,
+  },
+  forgotButton: {
+    alignItems: 'center',
+    marginTop: spacing.lg,
+    marginBottom: spacing.lg,
+  },
+});
+
+=== FILE: src/features/auth/store/useAuthStore.ts ===
+import { create } from 'zustand';
+import { storage, STORAGE_KEYS } from '../../../core/storage/storage';
+
+interface SessionData {
+  email: string;
+  loggedInAt: string;
+}
+
+interface AuthState {
+  isAuthenticated: boolean;
+  isHydrated: boolean;
+  userEmail: string | null;
+  hydrateSession: () => Promise<void>;
+  login: (
+    email: string,
+    password: string,
+    rememberMe: boolean,
+  ) => Promise<void>;
+  logout: () => Promise<void>;
+}
+
+export const useAuthStore = create<AuthState>(set => ({
+  isAuthenticated: false,
+  isHydrated: false,
+  userEmail: null,
+
+  hydrateSession: async () => {
+    const raw = await storage.getItem(STORAGE_KEYS.AUTH_SESSION);
+    if (raw) {
+      try {
+        const session: SessionData = JSON.parse(raw);
+        set({
+          isAuthenticated: true,
+          userEmail: session.email,
+          isHydrated: true,
+        });
+        return;
+      } catch {
+        await storage.removeItem(STORAGE_KEYS.AUTH_SESSION);
+      }
+    }
+    set({ isAuthenticated: false, userEmail: null, isHydrated: true });
+  },
+
+  login: async (email, _password, rememberMe) => {
+    await new Promise(res => setTimeout(res, 600));
+    if (rememberMe) {
+      const payload: SessionData = {
+        email,
+        loggedInAt: new Date().toISOString(),
+      };
+      await storage.setItem(STORAGE_KEYS.AUTH_SESSION, JSON.stringify(payload));
+    }
+    set({ isAuthenticated: true, userEmail: email });
+  },
+
+  logout: async () => {
+    await storage.removeItem(STORAGE_KEYS.AUTH_SESSION);
+    set({ isAuthenticated: false, userEmail: null });
+  },
+}));
+
+=== FILE: src/features/auth/validation/loginSchema.ts ===
+import { z } from 'zod';
+
+export const loginSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .min(1, 'auth.errors.emailRequired')
+    .email('auth.errors.emailInvalid'),
+  password: z
+    .string()
+    .trim()
+    .min(1, 'auth.errors.passwordRequired')
+    .min(6, 'auth.errors.passwordMin'),
+  rememberMe: z.boolean(),
+});
+
+export type LoginFormValues = z.infer<typeof loginSchema>;
+
+=== FILE: src/shared/components/AppText.tsx ===
+import React from 'react';
+import { Text, TextProps } from 'react-native';
+import { colors, typography } from '../../core/theme';
+import { useResponsive } from '../hooks/useResponsive';
+
+interface AppTextProps extends TextProps {
+  variant?: 'title' | 'body' | 'label' | 'caption';
+  color?: string;
+}
+
+export const AppText: React.FC<AppTextProps> = ({
+  variant = 'body',
+  color = colors.textPrimary,
+  style,
+  ...rest
+}) => {
+  const { moderateScale } = useResponsive();
+
+  const variantStyle = {
+    title: {
+      fontSize: moderateScale(typography.sizes.title),
+      fontWeight: typography.weights.bold,
+      letterSpacing: typography.letterSpacing.title,
+    },
+    body: {
+      fontSize: moderateScale(typography.sizes.body),
+      fontWeight: typography.weights.regular,
+    },
+    label: {
+      fontSize: moderateScale(typography.sizes.label),
+      fontWeight: typography.weights.semiBold,
+    },
+    caption: {
+      fontSize: moderateScale(typography.sizes.caption),
+      fontWeight: typography.weights.medium,
+    },
+  }[variant];
+
+  return <Text style={[variantStyle, { color }, style]} {...rest} />;
+};
+
+=== FILE: src/shared/components/CustomButton.tsx ===
+import React from 'react';
+import {
+  TouchableOpacity,
+  ActivityIndicator,
+  StyleSheet,
+  ViewStyle,
+} from 'react-native';
+import { AppText } from './AppText';
+import { colors, radii } from '../../core/theme';
+import { useResponsive } from '../hooks/useResponsive';
+
+interface ButtonProps {
+  title: string;
+  onPress: () => void;
+  loading?: boolean;
+  disabled?: boolean;
+  style?: ViewStyle;
+}
+
+export const CustomButton: React.FC<ButtonProps> = ({
+  title,
+  onPress,
+  loading = false,
+  disabled = false,
+  style,
+}) => {
+  const { moderateScale } = useResponsive();
+  const isInactive = disabled || loading;
+
+  return (
+    <TouchableOpacity
+      activeOpacity={0.85}
+      onPress={onPress}
+      disabled={isInactive}
+      style={[
+        styles.button,
+        {
+          height: moderateScale(56),
+          backgroundColor: disabled ? colors.primaryDisabled : colors.primary,
+        },
+        style,
+      ]}
+    >
+      {loading ? (
+        <ActivityIndicator color={colors.textPrimary} />
+      ) : (
+        <AppText variant="label" style={styles.text}>
+          {title}
+        </AppText>
+      )}
+    </TouchableOpacity>
+  );
+};
+
+const styles = StyleSheet.create({
+  button: {
+    borderRadius: radii.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: colors.primary,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.25,
+    shadowRadius: 12,
+    elevation: 6,
+  },
+  text: { fontWeight: '700' },
+});
+
+=== FILE: src/shared/hooks/useRTL.ts ===
+import { useTranslation } from 'react-i18next';
+
+export const useRTL = () => {
+  const { i18n } = useTranslation();
+  const isRTL = i18n.language === 'ar';
+
+  return {
+    isRTL,
+    flexDirection: (isRTL ? 'row-reverse' : 'row') as 'row' | 'row-reverse',
+    textAlign: (isRTL ? 'right' : 'left') as 'left' | 'right',
+    writingDirection: (isRTL ? 'rtl' : 'ltr') as 'ltr' | 'rtl',
+  };
+};
+
+=== FILE: src/shared/hooks/useResponsive.ts ===
+import { useWindowDimensions } from 'react-native';
+
+const BASE_WIDTH = 375;
+
+export const useResponsive = () => {
+  const { width, height } = useWindowDimensions();
+  const scale = (size: number) => Math.round((width / BASE_WIDTH) * size);
+  const moderateScale = (size: number, factor = 0.5) =>
+    Math.round(size + (scale(size) - size) * factor);
+
+  return { width, height, scale, moderateScale, isSmallDevice: width < 360 };
+};
+
+=== FILE: src/types/svg.d.ts ===
+declare module '*.svg' {
+  import React from 'react';
+  import { SvgProps } from 'react-native-svg';
+
+  const content: React.FC<SvgProps>;
+  export default content;
+}
+

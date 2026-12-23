@@ -1,0 +1,119 @@
+{
+  "auth": {
+    "title": "Login to Your Account",
+    "emailPlaceholder": "Email",
+    "passwordPlaceholder": "Password",
+    "rememberMe": "Remember me",
+    "signIn": "Sign in",
+    "forgotPassword": "Forgot the password?",
+    "orContinueWith": "or continue with",
+    "noAccount": "Don't have an account?",
+    "signUp": "Sign up",
+    "continueWithGoogle": "Continue with Google",
+    "signUpTitle": "Create Your Account",
+    "namePlaceholder": "Full Name",
+    "confirmPasswordPlaceholder": "Confirm Password",
+    "createAccount": "Create Account",
+    "haveAccount": "Already have an account?",
+    "errors": {
+      "emailRequired": "Email is required",
+      "emailInvalid": "Enter a valid email address",
+      "passwordMin": "Password must be at least 6 characters",
+      "passwordRequired": "Password is required",
+      "invalidCredentials": "Invalid email or password",
+      "userDisabled": "This account has been disabled",
+      "networkError": "Please check your internet connection",
+      "tooManyRequests": "Too many attempts. Try again later",
+      "accountExists": "An account already exists with a different sign-in method",
+      "unknown": "Authentication failed. Please try again",
+      "nameMin": "Name must be at least 2 characters",
+      "confirmPasswordRequired": "Please confirm your password",
+      "passwordMismatch": "Passwords do not match",
+      "emailAlreadyUsed": "This email is already registered",
+      "weakPassword": "Please choose a stronger password",
+      "signUpDisabled": "Account registration is currently unavailable"
+    }
+  },
+  "home": {
+    "popularMovies": "Popular Movies",
+    "viewDetails": "Details",
+    "noMoviesTitle": "No Movies Found",
+    "noMoviesSubtitle": "Pull down to refresh and try again.",
+    "errorTitle": "Something Went Wrong",
+    "errorSubtitle": "We couldn't load the movies right now. Please try again.",
+    "retry": "Retry",
+    "logout": "Logout",
+    "loadingMoreError": "Failed to load more movies. Tap to retry."
+  },
+  "details": {
+    "genre": "Genre",
+    "releaseDate": "Release Date",
+    "noDescription": "No description available for this movie.",
+    "viewMore": "View More",
+    "viewLess": "View Less",
+    "minutes": "{{count}}m",
+    "errorTitle": "Couldn't Load Movie",
+    "errorSubtitle": "Please check your connection and try again.",
+    "retry": "Retry",
+    "cast": "Cast"
+  },
+  "search": {
+    "placeholder": "Search",
+    "topSearches": "Top Searches",
+    "sortAndFilter": "Sort & Filter",
+    "regions": "Regions",
+    "allRegions": "All Regions",
+    "regionNames": {
+      "US": "US",
+      "GB": "UK",
+      "KR": "South Korea",
+      "JP": "Japan",
+      "EG": "Egypt",
+      "FR": "France"
+    },
+    "genre": "Genre",
+    "allGenres": "All",
+    "timePeriods": "Time/Periods",
+    "allPeriods": "All Periods",
+    "sort": "Sort",
+    "popularity": "Popularity",
+    "latestRelease": "Latest Release",
+    "topRated": "Top Rated",
+    "reset": "Reset",
+    "apply": "Apply",
+    "emptyTitle": "Not Found",
+    "emptySubtitle": "Sorry, the keyword you entered could not be found. Try another search or adjust your filters.",
+    "errorTitle": "Something Went Wrong",
+    "errorSubtitle": "We couldn't load results right now. Please try again.",
+    "retry": "Retry"
+  },
+  "tabs": {
+    "home": "Home",
+    "search": "Search",
+    "favorites": "My List",
+    "profile": "Profile"
+  },
+  "favorites": {
+    "title": "My List",
+    "emptyTitle": "Your List is Empty",
+    "emptySubtitle": "Movies you add to your favorites will appear here, even when you're offline.",
+    "offlineBanner": "Offline mode — showing saved favorites",
+    "added": "Added to My List",
+    "removed": "Removed from My List"
+  },
+  "profile": {
+    "title": "Profile",
+    "guest": "Movie Explorer",
+    "settings": "Settings",
+    "darkMode": "Appearance",
+    "light": "Light",
+    "dark": "Dark",
+    "savedMovies": "Saved Movies",
+    "language": "Language",
+    "logout": "Logout"
+  },
+
+  "common": {
+    "switchLang": "العربية"
+  }
+}

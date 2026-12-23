@@ -1,113 +1,142 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# Movexa — Movie Explorer App
 
-# Getting Started
+A cross-platform React Native (CLI + TypeScript) mobile application for exploring movies, viewing rich movie details, searching/filtering, and managing offline-first favorites with full English/Arabic (LTR/RTL) localization and Light/Dark theme support.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+---
 
-## Step 1: Start Metro
+## Features
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+### Mandatory Scope
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+- **Authentication:** Email/password login and sign-up (plus Google Sign-In) powered by Firebase Auth, Zod schema validation, localized error messages, password visibility toggle, persistent sessions, and logout.
+- **Home Screen (Movies List):** Featured hero banner and paginated popular movies grid from TMDB with infinite scrolling, pull-to-refresh, and loading/error/empty/retry states.
+- **Movie Details:** Auto-advancing image carousel, rating, release date, runtime, language badge, genres, and expandable description.
+- **Localization & RTL:** Instant English (`en`) and Arabic (`ar`) switching without restarting the app, persisted language preference, centralized JSON translation files, localized numerals, and full RTL layout mirroring.
+- **Responsive & Adaptive Design:** Dynamic typography/spacing scaling, safe-area and keyboard handling, and adaptive 2/3/4-column grids for phones and tablets.
 
-```sh
-# Using npm
-npm start
+### Bonus Features
 
-# OR using Yarn
-yarn start
+- **Search & Filtering:** Debounced title search, Top Searches view, and a Sort & Filter modal (Region, Genre, Release Year, Sort Order).
+- **Offline-First Favorites:** Add/remove favorites from movie cards or details, persisted locally in `AsyncStorage` and synced with Cloud Firestore (including an offline pending-operations queue that flushes on reconnect).
+- **Cast Section:** Horizontal cast list with profile photos and character names on the Movie Details screen.
+- **Theme Switching:** Persistent Light and Dark modes managed via Zustand.
+
+---
+
+## Tech Stack & Libraries
+
+| Category             | Library                                                                                     | Purpose                                                          |
+| :------------------- | :------------------------------------------------------------------------------------------ | :--------------------------------------------------------------- |
+| **Framework**        | React Native `0.89.1` & TypeScript                                                          | Cross-platform native mobile app                                 |
+| **Navigation**       | `@react-navigation/native`, `native-stack`, `bottom-tabs`                                   | Auth stack, main stack, and custom RTL-aware bottom tab bar      |
+| **State Management** | `zustand`                                                                                   | Lightweight global stores for Auth, Movies, Favorites, and Theme |
+| **Validation**       | `zod`                                                                                       | Type-safe form validation for Login and Sign Up                  |
+| **Localization**     | `i18next`, `react-i18next`                                                                  | Centralized translations and live language switching             |
+| **Backend & Auth**   | `@react-native-firebase/auth`, `firestore`, `google-signin`                                 | Authentication, session persistence, and cloud favorites sync    |
+| **Storage**          | `@react-native-async-storage/async-storage`                                                 | Persisting language, theme, and offline favorites cache          |
+| **UI & Assets**      | `react-native-svg`, `@react-native-vector-icons/ionicons`, `react-native-safe-area-context` | Vector icons, SVG assets, gradients, and safe area insets        |
+| **Config**           | `react-native-dotenv`                                                                       | Injecting environment variables safely                           |
+
+---
+
+## Architecture & Project Structure
+
+The project follows a **feature-based modular architecture** with a clear separation between app bootstrap, core infrastructure, feature domains, and shared UI/hooks:
+
+```text
+src/
+├── app/
+│   ├── App.tsx                 # Root providers (SafeArea, i18n, Google Sign-In config)
+│   └── navigation/             # RootNavigator, MainTabNavigator, BottomTabBar, route types
+├── assets/
+│   └── images/                 # SVG logos and form icons
+├── core/
+│   ├── api/                    # Generic fetch-based apiClient & ApiError
+│   ├── config/                 # Environment config & TMDB image URL helper
+│   ├── i18n/                   # i18next setup, number formatters, en.json & ar.json
+│   ├── storage/                # AsyncStorage wrapper & storage key constants
+│   └── theme/                  # Dark/light palettes, spacing, typography, useThemeStore
+├── features/
+│   ├── auth/                   # Firebase/Google auth API, Zod schemas, forms, screens, store
+│   ├── favorites/              # Firestore sync API, local storage service, store, toggle hook
+│   ├── movies/                 # TMDB API, HomeScreen, MovieDetailsScreen, carousel, cast
+│   ├── profile/                # ProfileScreen, theme/language segmented controls
+│   └── search/                 # Debounced search hook, SearchScreen, SortFilterModal
+├── shared/
+│   ├── components/             # Reusable AppText, CustomButton, StateView
+│   └── hooks/                  # useRTL, useResponsive, useTheme, useLocalizedNumber
+└── types/                      # TypeScript declarations for @env and *.svg
 ```
 
-## Step 2: Build and run your app
+---
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+## Prerequisites
 
-### Android
+- **Node.js** `>= 22.11.0`
+- **Watchman** (macOS)
+- **Xcode** & **CocoaPods** (for iOS)
+- **Android Studio** & **Android SDK / JDK** (for Android)
+- A **TMDB API Read Access Token** ([TMDB Docs](https://developer.themoviedb.org/docs/getting-started))
+- A **Firebase project** with Authentication (Email/Password & Google) and Firestore enabled
 
-```sh
-# Using npm
+---
+
+## Environment Configuration
+
+1. Create a `.env` file in the root directory (do **not** commit this file):
+   ```env
+   TMDB_READ_ACCESS_TOKEN=your_tmdb_v4_read_access_token_here
+   GOOGLE_WEB_CLIENT_ID=your_google_web_client_id_here
+   ```
+2. Add your Firebase native configuration files:
+   - **Android:** Place `google-services.json` in `android/app/google-services.json`
+   - **iOS:** Place `GoogleService-Info.plist` in `ios/Movexa/GoogleService-Info.plist`
+
+---
+
+## Setup & Running the App
+
+### 1. Clone and Install Dependencies
+
+```bash
+git clone <your-repo-url>
+cd Movexa
+npm install
+```
+
+### 2. Install iOS Pods (macOS only)
+
+```bash
+cd ios
+bundle exec pod install
+cd ..
+```
+
+### 3. Start Metro Bundler
+
+```bash
+npm start
+```
+
+### 4. Run on Android or iOS
+
+```bash
+# Android
 npm run android
 
-# OR using Yarn
-yarn android
-```
-
-### iOS
-
-New apps use Swift Package Manager (SPM) for iOS dependencies. `init` sets this up for you, so you do not need CocoaPods or `pod install`.
-
-```sh
-# Using npm
+# iOS
 npm run ios
-
-# OR using Yarn
-yarn ios
 ```
 
-When you add or remove a native library, the next iOS build picks up the change. To refresh the Swift Package Manager setup by hand, run:
+### Useful Scripts
 
-```sh
-npx react-native spm update
-```
+- `npm run lint` — Run ESLint across the codebase
+- `npm test` — Run Jest test suite
 
-If `init` printed a warning that the Swift Package Manager setup failed, run this command in the project folder, then try again:
+---
 
-```sh
-npx react-native spm add --deintegrate
-```
+## Known Limitations
 
-#### Using CocoaPods instead
-
-To create a new app with CocoaPods, add `--skip-spm` to the `init` command:
-
-```sh
-npx @react-native-community/cli@latest init MyApp --skip-spm
-```
-
-To switch an existing app from Swift Package Manager to CocoaPods, run:
-
-```sh
-npx react-native spm deinit
-bundle install
-cd ios && bundle exec pod install
-```
-
-With CocoaPods, run `bundle exec pod install` again each time you update your native dependencies. For more information, see the [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
-
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
-
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
-
-## Step 3: Modify your app
-
-Now that you have successfully run the app, let's make changes!
-
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
-
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
-
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
-
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+- **Live RTL Switching:** To allow instant Arabic/English switching without forcing an app restart, native `I18nManager.forceRTL` is disabled and RTL mirroring is handled dynamically via the `useRTL` hook.
+- **Firebase & Google Sign-In Setup:** Running authentication requires valid Firebase config files (`google-services.json` / `GoogleService-Info.plist`) and SHA-1 fingerprint registration in Firebase Console for Android Google Sign-In.
+- **TMDB Image Caching:** Offline favorites cache movie metadata, image paths, and cast details locally, while remote poster/backdrop images rely on the OS HTTP image cache when offline.
