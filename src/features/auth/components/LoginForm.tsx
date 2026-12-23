@@ -14,9 +14,13 @@ interface LoginFormProps {
   email: string;
   password: string;
   rememberMe: boolean;
+
   loading: boolean;
+  emailLoading: boolean;
+
   errors: LoginFormErrors;
   isFilled: boolean;
+
   onEmailChange: (text: string) => void;
   onPasswordChange: (text: string) => void;
   onToggleRememberMe: () => void;
@@ -28,6 +32,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
   password,
   rememberMe,
   loading,
+  emailLoading,
   errors,
   isFilled,
   onEmailChange,
@@ -73,8 +78,8 @@ export const LoginForm: React.FC<LoginFormProps> = ({
       <CustomButton
         title={t('auth.signIn')}
         onPress={onSubmit}
-        loading={loading}
-        disabled={!isFilled}
+        loading={emailLoading}
+        disabled={!isFilled || loading}
       />
     </View>
   );

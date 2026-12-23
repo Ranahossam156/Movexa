@@ -9,11 +9,29 @@
     "orContinueWith": "or continue with",
     "noAccount": "Don't have an account?",
     "signUp": "Sign up",
+    "continueWithGoogle": "Continue with Google",
+    "signUpTitle": "Create Your Account",
+    "namePlaceholder": "Full Name",
+    "confirmPasswordPlaceholder": "Confirm Password",
+    "createAccount": "Create Account",
+    "haveAccount": "Already have an account?",
     "errors": {
       "emailRequired": "Email is required",
       "emailInvalid": "Enter a valid email address",
       "passwordMin": "Password must be at least 6 characters",
-      "passwordRequired": "Password is required"
+      "passwordRequired": "Password is required",
+      "invalidCredentials": "Invalid email or password",
+      "userDisabled": "This account has been disabled",
+      "networkError": "Please check your internet connection",
+      "tooManyRequests": "Too many attempts. Try again later",
+      "accountExists": "An account already exists with a different sign-in method",
+      "unknown": "Authentication failed. Please try again",
+      "nameMin": "Name must be at least 2 characters",
+      "confirmPasswordRequired": "Please confirm your password",
+      "passwordMismatch": "Passwords do not match",
+      "emailAlreadyUsed": "This email is already registered",
+      "weakPassword": "Please choose a stronger password",
+      "signUpDisabled": "Account registration is currently unavailable"
     }
   },
   "home": {

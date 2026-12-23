@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "47655974095",
+    "project_id": "movexa-ef788",
+    "storage_bucket": "movexa-ef788.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:47655974095:android:b33a5715292533d7b2b3ba",
+        "android_client_info": {
+          "package_name": "com.movexa"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "47655974095-giu0cttunjs2k12sjrj5akv4j1rk2i7t.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.movexa",
+            "certificate_hash": "5e8f16062ea3cd2c4a0d547876baa6f38cabf625"
+          }
+        },
+        {
+          "client_id": "47655974095-ro331t5d2igrp8qrk4fhnntin9sl2u8r.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAwmzxTRlWJNUsudB8HMnLy7VjMGQPH5es"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "47655974095-ro331t5d2igrp8qrk4fhnntin9sl2u8r.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
